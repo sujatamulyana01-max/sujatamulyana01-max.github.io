@@ -295,6 +295,12 @@ body.inmenu .sheet{color-scheme:light}
 @keyframes splat{0%{transform:scale(.3)}25%{transform:scale(1.15)}100%{transform:scale(1);opacity:0}}
 #reactbar{position:absolute;right:12px;bottom:40px;z-index:7;display:flex;gap:4px;padding:5px;background:#1b0a0ed9;border:2px solid #ffd23f99;border-radius:999px;box-shadow:0 6px 16px #0008}
 #reactbar button{min-height:48px;min-width:48px;padding:3px 2px 2px;font-size:21px;line-height:1;border:0;background:transparent;box-shadow:none;border-radius:14px;display:grid;justify-items:center;gap:2px}
+.introcard{position:absolute;left:50%;top:44%;z-index:9;display:grid;justify-items:center;gap:4px;padding:12px 26px 14px;border-radius:20px;background:#1b1712;border:3px solid #ffd23f;box-shadow:0 0 0 4px #1b1712,0 10px 0 #0006,0 0 40px #ffd23f66;pointer-events:none;max-width:88%;text-align:center}
+.introcard small{font:600 clamp(10px,1.4vw,14px)/1 var(--f-ui);white-space:nowrap;letter-spacing:.14em;text-transform:uppercase;color:#ffd23f}
+.introcard b{font:400 clamp(20px,4.6vw,52px)/1.05 var(--f-sign);color:#fff6dc;text-shadow:0 3px 0 #ff3d7f;overflow-wrap:anywhere}
+.introcard.orig{border-color:#2fd1c4;box-shadow:0 0 0 4px #1b1712,0 10px 0 #0006,0 0 40px #2fd1c466}.introcard.orig b{text-shadow:0 3px 0 #00898a}
+.stage.introfx::after{content:'';position:absolute;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#0009 75%);animation:introdim 1.5s ease-out both}
+@keyframes introdim{0%,100%{opacity:0}20%,80%{opacity:1}}
 #reactbar button small{font:600 9px/1 var(--f-ui);color:#ffd23f;letter-spacing:.02em;white-space:nowrap}
 .fxtxt{position:absolute;z-index:8;font:400 clamp(18px,2.4vw,26px)/1 var(--f-sign);color:#fff6dc;-webkit-text-stroke:1.5px #1b1712;text-shadow:0 3px 0 #1b1712,0 0 14px #ff3d7f99;white-space:nowrap;pointer-events:none}
 .fxtxt.big{font-size:clamp(24px,3.4vw,36px);color:#ffd23f}
@@ -1335,7 +1341,8 @@ async function startRound() {
   if (S.mode === 'bikin') return startMake();
   if (S.mode === 'adegan') return startScene();
   S.phase = 'listen'; pushState();
-  await sleep(1200);
+  await sleep(700);
+  await intro('orig', 'Dengarkan baik-baik', 'Suara aslinya!');
   cueAll({what: 'prompt', n: 2});
   await sleep((curPrompt().dur * 2 + 0.9) * 1000 + 600);
   beginRecord();
@@ -1421,7 +1428,8 @@ async function makerSubmit(p, ab) {
   S.phase = 'listen'; S.deadline = 0; S.listenStep = ''; pushState();
   const len = Math.min(buf.duration, MAKE_MAX + 0.5);
   await sleep(1000);
-  if (origLen) { S.listenStep = 'orig'; pushState(); cueAll({what: 'orig'}); await sleep((origLen + 1) * 1000); S.listenStep = 'maker'; pushState(); }
+  if (origLen) { S.listenStep = 'orig'; pushState(); await intro('orig', 'Ini dia', 'Versi aslinya!'); cueAll({what: 'orig'}); await sleep((origLen + 1) * 1000); S.listenStep = 'maker'; pushState(); }
+  await intro('rec', 'Tiru suara ini', `Versi ${p.name}!`);
   cueAll({what: 'clip', id: '__maker'}); await sleep((len + 0.8) * 1000);
   cueAll({what: 'clip', id: '__maker'}); await sleep((len + 0.6) * 1000);
   if (S.phase === 'listen') beginRecord();
@@ -1465,6 +1473,7 @@ async function runScene() {
   S.phase = 'show'; S.show = {order: tl.map(x => x.id), i: -1, step: 'intro', tl}; S.lastTl = {tl, total}; pushState();
   cueAll({what: 'clap'});
   await sleep(2800);
+  await intro('scene', 'Kamera siap', 'Action!');
   S.show.step = 'play'; pushState();
   cueAll({what: 'scene', tl, total});
   const t0 = Date.now();
@@ -1511,10 +1520,12 @@ async function runShow() {
     const p = S.players.find(x => x.id === order[i]); if (!p) continue;
     const r = R[p.id], clip = clips[p.id];
     S.show.i = i; S.show.step = 'orig'; pushState();
+    await intro('orig', bik ? 'Contohnya dulu' : 'Ingat lagi', bik ? `Versi ${S.players.find(x => x.id === S.maker)?.name || 'pembuat'}` : 'Suara aslinya');
     cueAll(bik ? {what: 'clip', id: '__maker'} : {what: 'prompt', n: 1});
     await sleep((prompt.dur + 0.8) * 1000);
     if (clip?.buf) {
       S.show.step = 'rec'; pushState();
+      await intro('rec', 'Sekarang giliran', `${p.name}!`);
       cueAll({what: 'clip', id: p.id});
       await sleep((Math.min(clip.buf.duration, 12) + 0.6) * 1000);
     }
@@ -1578,6 +1589,51 @@ function hostLobby() {
   S.round = 0; S.order = []; S.starSum = 0; makerSeq = 0; famDeck = []; S.phase = 'lobby'; S.wheel = null; S.show = null; S.team = null; pushState();
 }
 
+// ---------- intros: a short sting and a title card before every sound that plays ----------
+const INTRO_MS = 1500;
+let introN = 0;
+function brass(freqs, t, len, vol = 0.16) {
+  const c = audio();
+  for (const f of freqs) for (const det of [-6, 6]) {
+    const o = c.createOscillator(), fl = c.createBiquadFilter(), g = c.createGain();
+    o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det;
+    fl.type = 'lowpass'; fl.frequency.setValueAtTime(700, t); fl.frequency.exponentialRampToValueAtTime(2600, t + 0.05); fl.frequency.exponentialRampToValueAtTime(1100, t + len);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol / freqs.length, t + 0.025); g.gain.setValueAtTime(vol / freqs.length, t + len * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    o.connect(fl); fl.connect(g); g.connect(out); o.start(t); o.stop(t + len + 0.05);
+  }
+}
+const crash = (t, vol = 0.32) => noiseHit(t, 1.1, 'highpass', 6500, 0.4, vol, 0.004);
+// three stings, taken in turn so the show doesn't repeat itself
+const STINGS = [
+  // ta-ta-taaa: snare pickup and a brass hit
+  t => { for (let i = 0; i < 8; i++) noiseHit(t + i * 0.05, 0.05, 'bandpass', 2000, 0.8, 0.07 + i * 0.03); brass([392, 494, 587], t + 0.42, 0.12); brass([392, 494, 587], t + 0.58, 0.12); brass([523, 659, 784], t + 0.74, 0.6, 0.2); crash(t + 0.74); blip(131, 0.4, 'sine', 0.45, t + 0.74 - audio().currentTime); },
+  // spotlight chime: a quick rising arpeggio with shimmer
+  t => { [523, 659, 784, 1047, 1319].forEach((f, i) => { blip(f, 0.35, 'triangle', 0.16, t + i * 0.08 - audio().currentTime); blip(f * 2, 0.2, 'sine', 0.05, t + i * 0.08 + 0.01 - audio().currentTime); }); noiseHit(t + 0.1, 0.9, 'highpass', 8000, 0.5, 0.12, 0.3); brass([523, 784], t + 0.45, 0.5, 0.12); },
+  // game-show "da-DUN!"
+  t => { brass([220, 277], t, 0.16, 0.18); brass([330, 415, 494], t + 0.22, 0.65, 0.22); noiseHit(t + 0.22, 0.12, 'lowpass', 300, 1, 0.6); blip(82, 0.5, 'sine', 0.5, t + 0.22 - audio().currentTime); crash(t + 0.22, 0.25); }
+];
+function introSting(k) {
+  const c = audio(), t = c.currentTime + 0.03;
+  musicDuck(INTRO_MS / 1000 + 0.2);
+  const i = k === 'orig' ? 1 : k === 'scene' ? 2 : (introN++ % 2 ? 2 : 0);
+  STINGS[i](t);
+}
+function introCard(m) {
+  const layer = $('#fxl'); if (!layer) return;
+  layer.querySelector('.introcard')?.remove();
+  const el = document.createElement('div'); el.className = 'introcard ' + (m.k || '');
+  el.innerHTML = `<small>${esc(m.top || '')}</small><b>${esc(m.text || '')}</b>`;
+  layer.append(el);
+  el.animate([{transform: 'translate(-50%,-50%) scale(.2) rotate(-10deg)', opacity: 0}, {transform: 'translate(-50%,-50%) scale(1.12) rotate(2deg)', opacity: 1, offset: 0.12}, {transform: 'translate(-50%,-50%) scale(1) rotate(0)', opacity: 1, offset: 0.24}, {transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.82}, {transform: 'translate(-50%,-60%) scale(.9)', opacity: 0}], {duration: INTRO_MS, easing: 'ease-out'}).onfinish = () => el.remove();
+  st$()?.classList.add('introfx'); setTimeout(() => st$()?.classList.remove('introfx'), INTRO_MS);
+}
+const st$ = () => $('.stage');
+// host: announce, then wait for the sting before the sound itself
+async function intro(k, top, text) {
+  cueAll({what: 'intro', k, top, text});
+  await sleep(INTRO_MS);
+}
+
 // ---------- cues (sound on every device, or only the host's) ----------
 async function runCue(m) {
   if (m.what === 'full') { roomMsg('Ruangan sudah penuh (maks. 8 pemain).'); return; }
@@ -1596,6 +1652,7 @@ async function runCue(m) {
   } else if (m.what === 'scene') playTimeline(m.tl, m.total);
   else if (m.what === 'clap') clap();
   else if (m.what === 'drumroll') drumroll(m.sec || 1.4);
+  else if (m.what === 'intro') introSting(m.k);
   else if (m.what === 'jding') judgeDing(m.j, m.s);
   else if (m.what === 'crowd') crowdSound(m.kind);
   else if (m.what === 'fart') {
@@ -2079,6 +2136,7 @@ function confetti(n = 140) {
 function visualCue(m) {
   if (m.what === 'crowd') window.Stage3D?.crowd?.(m.kind, m.kind === 'boo' ? 2.2 : 2.8);
   else if (m.what === 'confetti') confetti();
+  else if (m.what === 'intro') introCard(m);
 }
 
 // emoji reactions

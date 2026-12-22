@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panggung Tiru</title>
+<link rel="manifest" href="panggung-tiru.webmanifest">
+<meta name="theme-color" content="#7a1026">
+<link rel="icon" type="image/png" href="panggung-tiru-192.png">
+<link rel="apple-touch-icon" href="panggung-tiru-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Bungee+Inline&family=Fredoka:wght@500;600;700&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -190,6 +195,9 @@ header .logo span:last-child{color:#ff79a8;text-shadow:0 0 12px #ff3d7fcc}
 @keyframes bob{50%{transform:translateY(-5px) rotate(-2deg)}}
 .jaw{transform-origin:144px 88px}
 .actor.talk .jaw{animation:jaw .16s ease-in-out infinite alternate}
+.actor .mouth{transform-box:fill-box;transform-origin:center}.actor.talk .mouth{animation:mouth .16s ease-in-out infinite alternate}
+@keyframes mouth{to{transform:scaleY(3.2) scaleX(1.2)}}
+.actor .mic{opacity:0;transition:opacity .2s}.actor .marm{transition:transform .25s}.actor.talk .marm,.actor.rec .marm{transform:rotate(150deg)}.actor.talk .mic,.actor.rec .mic{opacity:1}
 @keyframes jaw{to{transform:rotate(22deg)}}
 .actor.dim{filter:brightness(.45) saturate(.6)}
 .actor.lit{transform:scale(1.12)}
@@ -298,6 +306,21 @@ body.inmenu .sheet{color-scheme:light}
 .introcard{position:absolute;left:50%;top:44%;z-index:9;display:grid;justify-items:center;gap:4px;padding:12px 26px 14px;border-radius:20px;background:#1b1712;border:3px solid #ffd23f;box-shadow:0 0 0 4px #1b1712,0 10px 0 #0006,0 0 40px #ffd23f66;pointer-events:none;max-width:88%;text-align:center}
 .introcard small{font:600 clamp(10px,1.4vw,14px)/1 var(--f-ui);white-space:nowrap;letter-spacing:.14em;text-transform:uppercase;color:#ffd23f}
 .introcard b{font:400 clamp(20px,4.6vw,52px)/1.05 var(--f-sign);color:#fff6dc;text-shadow:0 3px 0 #ff3d7f;overflow-wrap:anywhere}
+.votes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 10px}
+.vbtn{display:flex;align-items:center;gap:8px;justify-content:center;min-height:58px;font-size:18px}
+.vbtn.on{background:#ffd23f;box-shadow:0 0 0 3px #1b1712,0 5px 0 #1b1712;transform:translateY(-2px)}
+.timer i.vt{width:100%;animation:vt linear forwards;transition:none}
+@keyframes vt{to{width:0}}
+.howto{justify-self:center;grid-column:1/-1;background:transparent;border:0;box-shadow:none;color:#fff6dc;text-decoration:underline;text-underline-offset:4px;font-weight:700;min-height:44px}
+#tut{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#0b0604cc;padding:16px}
+#tut[hidden]{display:none}
+.tutcard{width:min(420px,100%);background:#fff6dc;color:#1b1712;border:4px solid #1b1712;border-radius:22px;box-shadow:0 10px 0 #1b1712;padding:22px 20px 18px;text-align:center}
+.tutart{font-size:72px;line-height:1.1;margin-bottom:6px}
+.tutcard h3{font:400 28px/1.1 var(--f-head);color:#b3122e;margin:0 0 8px}
+.tutcard p{margin:0 auto 6px;max-width:32ch;line-height:1.45}
+.tutcard section{min-height:230px}
+.tutdots{display:flex;gap:8px;justify-content:center;margin:12px 0 14px}.tutdots i{width:10px;height:10px;border-radius:50%;background:#cfc6b3}.tutdots i.on{background:#ff3d7f;width:26px;border-radius:999px}
+.tutcard .row{justify-content:center}
 .introcard.round{border-color:#ff3d7f;box-shadow:0 0 0 4px #1b1712,0 10px 0 #0006,0 0 40px #ff3d7f66}
 .introcard.final b,.introcard.champ b{font-size:clamp(28px,6vw,64px);color:#ffd23f;text-shadow:0 3px 0 #b3122e,0 0 24px #ffd23f88}
 .introcard.final,.introcard.champ{background:linear-gradient(#3a0f1a,#1b1712);border-width:4px}
@@ -322,6 +345,7 @@ body.inmenu .sheet{color-scheme:light}
 .introcard.orig{border-color:#2fd1c4;box-shadow:0 0 0 4px #1b1712,0 10px 0 #0006,0 0 40px #2fd1c466}.introcard.orig b{text-shadow:0 3px 0 #00898a}
 .stage.introfx::after{content:'';position:absolute;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#0009 75%);animation:introdim 1.5s ease-out both}
 @keyframes introdim{0%,100%{opacity:0}20%,80%{opacity:1}}
+#rejoin{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:200;display:grid;gap:2px;justify-items:center;padding:10px 18px;border-radius:14px;background:#1b1712;color:#fff6dc;border:3px solid #ffd23f;box-shadow:0 6px 0 #0006;font-family:var(--f-ui)}#rejoin b{font:400 18px/1.1 var(--f-head);color:#ffd23f}#rejoin small{font-size:12px;opacity:.85}#rejoin[hidden]{display:none}
 #reactbar button small{font:600 9px/1 var(--f-ui);color:#ffd23f;letter-spacing:.02em;white-space:nowrap}
 .fxtxt{position:absolute;z-index:8;font:400 clamp(18px,2.4vw,26px)/1 var(--f-sign);color:#fff6dc;-webkit-text-stroke:1.5px #1b1712;text-shadow:0 3px 0 #1b1712,0 0 14px #ff3d7f99;white-space:nowrap;pointer-events:none}
 .fxtxt.big{font-size:clamp(24px,3.4vw,36px);color:#ffd23f}
@@ -443,8 +467,20 @@ input[type=range]{width:100%;accent-color:var(--pink);padding:0;border:0;backgro
     <button class="ticket" data-go="join"><span class="tk-main"><b>Gabung Ruangan</b></span><span class="tk-stub">No.<br>02</span></button>
     <button class="ticket" data-go="skins"><span class="tk-main"><b>Kostum</b></span><span class="tk-stub">No.<br>03</span></button>
     <button class="ticket" data-go="settings"><span class="tk-main"><b>Pengaturan</b></span><span class="tk-stub">No.<br>04</span></button>
+    <button class="howto" id="howto" type="button">Cara main</button>
     <p class="err" id="homeerr" hidden></p>
   </section>
+  <div id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tuth">
+    <div class="tutcard">
+      <div class="tutslides">
+        <section><div class="tutart">👂</div><h3 id="tuth">1. Dengarkan</h3><p>Satu suara diputar untuk semua: sirene, kambing, sampai tokoh terkenal. Dengarkan baik-baik.</p></section>
+        <section hidden><div class="tutart">🎤</div><h3>2. Tiru</h3><p>Tekan <b>Rekam</b>, tunggu hitungan 3-2-1, lalu tiru semirip mungkin. Boleh rekam ulang sebelum dikirim.</p></section>
+        <section hidden><div class="tutart">🏆</div><h3>3. Tampil &amp; menang</h3><p>Rekaman diputar satu per satu. Juri menilai nada dan irama, penonton memilih yang paling lucu. Lempar tomat atau sawer lewat tombol emote!</p></section>
+      </div>
+      <div class="tutdots"><i class="on"></i><i></i><i></i></div>
+      <div class="row"><button id="tutskip" type="button">Lewati</button><button class="go" id="tutnext" type="button">Lanjut</button></div>
+    </div>
+  </div>
 
   <section class="sheet" id="createp" hidden>
     <div class="sheet-top"><button class="back" data-go="menu">&larr; Kembali</button><span class="stamp">Ruangan baru</span></div>
@@ -532,7 +568,19 @@ const PROMPTS = [
   P('Jam kukuk', 'Ku-kuk, ku-kuk', [[.28,4,4,1,'u','d'],[.1,0,0,0],[.45,0,0,1,'u','d'],[.25,0,0,0],[.28,4,4,1,'u','d'],[.1,0,0,0],[.45,0,0,1,'u','d']]),
   P('Ooh kagum', 'Ooooh!', [[.3,0,9,1,'o'],[.7,9,2,1,'o']]),
   P('Bayi menangis', 'Oeeek… oeek', [[.2,0,5,1,'a'],[.7,5,4,1,'a','v'],[.3,4,0,.7,'a'],[.18,0,0,0],[.15,0,5,1,'a'],[.4,5,1,.8,'a']]),
-  P('Klakson kapal', 'Buuuuuu', [[1.3,-5,-5,1,'o']])
+  P('Klakson kapal', 'Buuuuuu', [[1.3,-5,-5,1,'o']]),
+  P('Tukang parkir', 'Terus… terus… yak!', [[.25,2,2,1,'e'],[.25,2,2,1,'u'],[.15,0,0,0],[.25,2,2,1,'e'],[.25,2,2,1,'u'],[.2,0,0,0],[.4,7,4,1,'a']]),
+  P('Klakson telolet', 'Te-lo-leeet', [[.18,4,4,1,'e'],[.18,7,7,1,'o'],[.7,11,11,1,'e']]),
+  P('Abang bakso', 'Bak-sooo!', [[.2,4,4,1,'a'],[.08,0,0,0],[.8,7,2,1,'o']]),
+  P('Kambing', 'Mbeeeek', [[1,2,0,1,'e','v']]),
+  P('Kodok', 'Krook… krook', [[.22,-7,-9,1,'o'],[.2,0,0,0],[.22,-7,-9,1,'o']]),
+  P('Bersin', 'Ha… ha… HACHI!', [[.3,0,3,.6,'a'],[.15,0,0,0],[.35,3,6,.7,'a'],[.1,0,0,0],[.25,9,2,1,'i']]),
+  P('Notifikasi HP', 'Ting-tung!', [[.2,12,12,1,'i','d'],[.45,7,7,1,'u','d']]),
+  P('Ambulans', 'Nguing-nguing', [[.3,0,5,1,'i'],[.3,5,0,1,'i'],[.3,0,5,1,'i'],[.3,5,0,1,'i'],[.3,0,5,1,'i']]),
+  P('Burung hantu', 'Hu… huuu', [[.3,0,0,.8,'u'],[.2,0,0,0],[.7,0,-2,.8,'u']]),
+  P('Sapi', 'Mooooo', [[1.2,-5,-8,1,'o']]),
+  P('Penyanyi opera', 'La-la-laaaa!', [[.22,0,0,1,'a'],[.22,4,4,1,'a'],[.22,7,7,1,'a'],[1,12,12,1,'a','v']]),
+  P('Motor mogok', 'Brem-brem… pfft', [[.25,-6,-3,1,'e'],[.08,0,0,0],[.25,-6,-3,1,'e'],[.3,0,0,0],[.3,-3,-12,.6,'u','d']])
 ];
 
 function envAt(n, u) {
@@ -747,6 +795,36 @@ const SCENES = [
     {r: 'Klakson truk', act: 'Truk besar kaget dan membunyikan klakson.', say: 'Tiiin, tiiin!', g: [[.35,3,3,1,'i'],[.1,0,0,0],[.5,3,3,1,'i']], k: 6},
     {r: 'Helikopter', act: 'Jadi baling-baling helikopter yang mengejar.', say: 'Tak-tak-tak-tak', g: [[.1,-7,-7,.8,'a'],[.08,0,0,0],[.1,-7,-7,.8,'a'],[.08,0,0,0],[.1,-7,-7,.8,'a'],[.08,0,0,0],[.1,-7,-7,.8,'a'],[.08,0,0,0],[.1,-7,-7,.8,'a']], k: 7},
     {r: 'Tabrakan', act: 'Mobil penjahat menabrak tumpukan kardus. Gubrak, lalu “ups” kecil.', say: 'Gubrak! …ups.', g: [[.3,-2,-8,1,'a','d'],[.4,0,0,0],[.4,4,0,.7,'u']], k: 8}
+  ]),
+  SC('Azab Sinetron', 'ala sinetron azab', 'drum', 'Hujan petir di malam hari. Anak durhaka akhirnya kena batunya.', [
+    {r: 'Petir', act: 'Jadi petir yang menyambar tiba-tiba.', say: 'JDERRR!', g: [[.15,4,-4,1,'e'],[.7,-4,-12,.8,'a','d']], k: 2},
+    {r: 'Anak durhaka', act: 'Membentak ibunya dengan sombong.', say: 'Aku malu punya ibu kayak kamu!', g: [[.15,4,4,1,'a'],[.15,5,5,1,'u'],[.15,4,4,1,'a'],[.1,0,0,0],[.15,7,7,1,'u'],[.15,5,5,1,'a'],[.4,9,4,1,'u']], k: 1},
+    {r: 'Ibu', act: 'Menjawab lirih sambil menangis.', say: 'Nak… teganya kamu…', g: [[.3,0,-2,.7,'a','v'],[.15,0,0,0],[.25,-1,-1,.7,'e'],[.7,-2,-5,.6,'u','v']], k: 3},
+    {r: 'Zoom dramatis', act: 'Efek kamera zoom yang lebay, tiga kali.', say: 'Dang! Dang! DANG!', g: [[.18,0,0,1,'a','d'],[.12,0,0,0],[.18,3,3,1,'a','d'],[.12,0,0,0],[.4,7,7,1,'a','d']], k: 4},
+    {r: 'Narator', act: 'Suara berat, menyampaikan pesan moral.', say: 'Dan azab pun datang…', g: [[.25,-3,-3,.9,'a'],[.25,-3,-3,.9,'a'],[.25,-5,-5,.9,'u'],[.7,-5,-8,.9,'a']], k: 5},
+    {r: 'Tetangga kepo', act: 'Bisik-bisik heboh ke tetangga lain.', say: 'Eh, eh, kualat itu!', g: [[.12,7,7,.8,'e'],[.08,0,0,0],[.12,7,7,.8,'e'],[.1,0,0,0],[.2,9,9,.8,'u'],[.35,7,4,.8,'a']], k: 6},
+    {r: 'Musik sedih', act: 'Bersenandung sedih, pelan dan panjang.', say: 'Huuu… huuu…', g: [[.6,0,-2,.6,'u','v'],[.8,-2,-5,.6,'u','v']], k: 7, w: true},
+    {r: 'Penonton ibu-ibu', act: 'Ikut terisak di depan TV.', say: 'Ya ampun… kasian…', g: [[.3,4,4,.7,'a'],[.3,4,2,.7,'a'],[.7,2,-2,.6,'a','v']], k: 8, w: true}
+  ]),
+  SC('Pasar Pagi', 'ala pasar tradisional', 'engine', 'Subuh di pasar. Semua pedagang berebut pembeli.', [
+    {r: 'Penjual sayur', act: 'Menawarkan dagangan dengan lantang.', say: 'Sayuuur, sayur, Bu!', g: [[.6,4,7,1,'u'],[.15,0,0,0],[.2,4,4,1,'a'],[.4,2,2,1,'u']], k: 1},
+    {r: 'Ibu pembeli', act: 'Menawar harga dengan galak.', say: 'Kurangin dong, Bang!', g: [[.15,2,2,1,'u'],[.15,4,4,1,'a'],[.15,4,4,1,'i'],[.1,0,0,0],[.15,7,7,1,'o'],[.4,9,5,1,'a']], k: 2},
+    {r: 'Ayam pasar', act: 'Ayam di keranjang ribut.', say: 'Petok petok petoook!', g: [[.12,7,7,1,'e'],[.08,0,0,0],[.12,7,7,1,'e'],[.08,0,0,0],[.5,9,12,1,'o']], k: 4, w: true},
+    {r: 'Tukang parkir', act: 'Mengatur motor yang mau keluar.', say: 'Terus… terus… yak!', g: [[.25,2,2,1,'e'],[.25,2,2,1,'u'],[.15,0,0,0],[.25,2,2,1,'e'],[.25,2,2,1,'u'],[.4,7,4,1,'a']], k: 3},
+    {r: 'Penjual ikan', act: 'Berteriak bangga dagangannya segar.', say: 'Ikan seger, masih loncat!', g: [[.15,0,0,1,'i'],[.15,2,2,1,'a'],[.15,4,4,1,'e'],[.15,4,4,1,'e'],[.1,0,0,0],[.5,7,4,1,'a']], k: 5},
+    {r: 'Motor lewat', act: 'Motor butut lewat sambil ngebul.', say: 'Breng-breng-breeeng', g: [[.2,-6,-4,1,'e'],[.06,0,0,0],[.2,-6,-4,1,'e'],[.7,-6,-1,1,'e']], k: 6},
+    {r: 'Anak kecil', act: 'Merengek minta jajan.', say: 'Mamaa, mau ituuu!', g: [[.2,7,7,1,'a'],[.4,9,9,1,'a'],[.1,0,0,0],[.2,7,7,1,'a'],[.6,9,5,1,'u','v']], k: 7},
+    {r: 'Semua pedagang', act: 'Teriak bareng-bareng menawarkan dagangan.', say: 'Murah, murah, murah!', g: [[.2,4,4,1,'u'],[.2,4,4,1,'a'],[.1,0,0,0],[.2,4,4,1,'u'],[.2,4,4,1,'a'],[.1,0,0,0],[.5,7,7,1,'a']], k: 8, w: true}
+  ]),
+  SC('Final Tarkam', 'ala siaran sepak bola', 'wind', 'Final sepak bola antarkampung. Menit terakhir, skor masih kacamata.', [
+    {r: 'Komentator', act: 'Bicara cepat dan makin heboh.', say: 'Bola dibawa, dibawa, dibawa!', g: [[.12,2,2,1,'o'],[.12,4,4,1,'a'],[.12,4,4,1,'i'],[.12,5,5,1,'a'],[.12,5,5,1,'a'],[.12,7,7,1,'i'],[.12,7,7,1,'a'],[.3,9,9,1,'a']], k: 1},
+    {r: 'Wasit', act: 'Tiup peluit panjang.', say: 'Priiiiit!', g: [[.8,12,12,.8,'i']], k: 4},
+    {r: 'Suporter', act: 'Nyanyi dukungan bareng-bareng.', say: 'Ayo, ayo, ayo!', g: [[.2,0,0,1,'a'],[.2,4,4,1,'o'],[.15,0,0,0],[.2,0,0,1,'a'],[.2,4,4,1,'o'],[.15,0,0,0],[.4,7,7,1,'o']], k: 3, w: true},
+    {r: 'Penjual kacang', act: 'Lewat di tribun, cuek dengan pertandingan.', say: 'Kacang, kacang, kuaci!', g: [[.15,4,4,.9,'a'],[.15,2,2,.9,'a'],[.1,0,0,0],[.15,4,4,.9,'a'],[.15,2,2,.9,'a'],[.1,0,0,0],[.4,5,7,.9,'i']], k: 6},
+    {r: 'Kiper', act: 'Teriak mengatur pemain belakang dengan panik.', say: 'Jaga! Jagaaa!', g: [[.25,5,5,1,'a'],[.15,0,0,0],[.7,7,9,1,'a','v']], k: 5},
+    {r: 'Penyerang', act: 'Menendang bola sekuat tenaga.', say: 'Hiyaaat!', g: [[.2,0,4,1,'i'],[.7,4,9,1,'a']], k: 2},
+    {r: 'Komentator (gol)', act: 'Teriak gol sepanjang mungkin.', say: 'GOOOOOOL!', g: [[1.6,7,9,1,'o','v']], k: 7},
+    {r: 'Seisi lapangan', act: 'Bersorak sorai merayakan.', say: 'Horeee!', g: [[.25,4,4,1,'o'],[.8,7,9,1,'e','v']], k: 8, w: true}
   ])
 ];
 const MODES = {
@@ -831,7 +909,20 @@ const FAMOUS = [
   {who: 'Bombardiro Crocodilo', line: 'Bombardiro crocodilo!', how: 'Logat Italia, dramatis', k: [['bombardiro'], ['crocodilo']]},
   {who: 'Ballerina Cappuccina', line: 'Ballerina cappuccina!', how: 'Logat Italia, centil', k: [['ballerina'], ['cappuccina']]},
   {who: 'Kamu nanyea?', line: 'Kamu nanyea? Kamu bertanyea-tanyea?', how: 'Nyolot, nada naik di akhir', k: [['nanyea'], ['nanya']]},
-  {who: 'Bruh', line: 'Bruh.', how: 'Datar, kecewa, agak diseret', k: [['bruh']]}
+  {who: 'Bruh', line: 'Bruh.', how: 'Datar, kecewa, agak diseret', k: [['bruh']]},
+  // lokal
+  {who: 'Tukang parkir', line: 'Terus… terus… yak, stop!', how: 'Sambil melambai, "yak" dihentak', k: [['tukang', 'parkir'], ['parkir']]},
+  {who: 'Abang bakso', line: 'Baksooo, bakso urat!', how: 'Lantang, "sooo" dipanjangkan sambil keliling', k: [['bakso']]},
+  {who: 'Emak-emak', line: 'Kamu tuh ya, dibilangin dari tadi!', how: 'Ngomel cepat, nada naik terus', k: [['emak'], ['dibilangin']]},
+  {who: 'Komentator bola', line: 'Gooool! Gol, gol, gol!', how: 'Teriak panjang, makin lama makin heboh', k: [['komentator'], ['gol', 'bola']]},
+  {who: 'MC dangdut', line: 'Goyang teruuus, mantap jiwa!', how: 'Centil, nada naik-turun', k: [['dangdut'], ['goyang']]},
+  {who: 'Satpam kompleks', line: 'Permisi Pak, mau ke rumah siapa?', how: 'Sopan tapi curiga, pelan', k: [['satpam']]},
+  {who: 'Pembawa berita', line: 'Pemirsa, kabar terkini…', how: 'Formal, datar, tekanan di "terkini"', k: [['pemirsa'], ['berita']]},
+  {who: 'Penjual sayur', line: 'Sayuuur, sayur, Bu!', how: 'Lantang, "yuuur" dipanjangkan', k: [['sayur']]},
+  {who: 'Guru killer', line: 'Yang di belakang, maju ke depan!', how: 'Tegas, pelan, menakutkan', k: [['guru'], ['maju', 'depan']]},
+  {who: 'Driver ojol', line: 'Sesuai aplikasi ya, Kak?', how: 'Ramah, naik di "Kak?"', k: [['ojol'], ['aplikasi']]},
+  {who: 'Penyiar radio', line: 'Selamat pagi, pendengar setiaaa!', how: 'Ceria, suara berat, "setiaaa" diseret', k: [['radio'], ['pendengar']]},
+  {who: 'Sales panci', line: 'Dijamin awet, dijamin murah!', how: 'Cepat dan meyakinkan, kayak di TV', k: [['sales'], ['panci']]}
 ];
 // which card a clip of yours belongs to, from its file name ("mario wahoo.mp3" -> Mario "Wahoo!")
 function famousMatch(name) {
@@ -1041,7 +1132,7 @@ function skinFrom3D() {
   return cleanSkin({c: best, h: 0, f: 0, n: 0});
 }
 const saveSkin = () => { try { localStorage.setItem('pp-skin', JSON.stringify(mySkin)); } catch (e) {} };
-const verdict = s => s >= 90 ? 'Sempurna! Burung beo pun minder.' : s >= 75 ? 'Mantap banget!' : s >= 60 ? 'Lumayan mirip!' : s >= 40 ? 'Hmm… agak beda.' : 'Itu suara yang lain sama sekali.';
+const verdict = s => s >= 90 ? 'Sempurna! Aslinya pun minder.' : s >= 75 ? 'Mantap banget!' : s >= 60 ? 'Lumayan mirip!' : s >= 40 ? 'Hmm… agak beda.' : 'Itu suara yang lain sama sekali.';
 
 // ---------- audio ----------
 let ctx, out, stream;
@@ -1226,7 +1317,7 @@ function cueAll(m) {
 function genCode() { const L = 'ABCDEFGHJKMNPQRSTUVWXYZ'; let c = ''; for (let i = 0; i < 4; i++) c += L[Math.floor(Math.random() * L.length)]; return c; }
 
 function homeErr(t) { const where = {join: '#joinerr', create: '#createerr'}[screen] || '#homeerr'; for (const id of ['#homeerr', '#joinerr', '#createerr']) { const e = $(id); e.textContent = t; e.hidden = !t || id !== where; } }
-function myName() { const n = ((screen === 'join' ? $('#joinname').value : screen === 'create' ? $('#createname').value : '') || $('#myname').value || $('#joinname').value).trim(); try { localStorage.setItem('pp-name', n); } catch (e) {} return n || 'Beo ' + Math.floor(Math.random() * 90 + 10); }
+function myName() { const n = ((screen === 'join' ? $('#joinname').value : screen === 'create' ? $('#createname').value : '') || $('#myname').value || $('#joinname').value).trim(); try { localStorage.setItem('pp-name', n); } catch (e) {} return n || 'Pemain ' + Math.floor(Math.random() * 90 + 10); }
 
 async function prepare() {
   homeErr(''); audio();
@@ -1248,9 +1339,9 @@ async function createRoom() {
     myHead().then(d => { if (d) { heads[me] = d; renderStage(); } });
   });
   peer.on('connection', c => {
-    c.on('open', () => conns.set(c.peer, c));
-    c.on('data', m => hostHandle(c.peer, m));
-    c.on('close', () => { conns.delete(c.peer); dropPlayer(c.peer); });
+    c.on('open', () => { const old = conns.get(c.peer); conns.set(c.peer, c); seenAt[c.peer] = Date.now(); if (old && old !== c) try { old.close(); } catch (e) {} });
+    c.on('data', m => { if (conns.get(c.peer) === c) hostHandle(c.peer, m); });
+    c.on('close', () => { if (conns.get(c.peer) === c) { conns.delete(c.peer); dropPlayer(c.peer); } });
   });
   peer.on('error', e => {
     if (e.type === 'unavailable-id') { peer.destroy(); isHost = false; $('#createbtn').disabled = false; createRoom(); return; }
@@ -1259,48 +1350,108 @@ async function createRoom() {
   peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
 }
 
+// a key that stays on this device, so the host can give a dropped player their place (and score) back
+const MYKEY = (() => { try { let k = localStorage.getItem('pp-key'); if (!k) { k = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('pp-key', k); } return k; } catch (e) { return Math.random().toString(36).slice(2); } })();
+let leaving = false, connSeq = 0, rejoinN = 0, lastHostMsg = 0, joinCode = '', joinName = '';
+function reconnecting(on) {
+  let el = $('#rejoin');
+  if (on && !el) { el = document.createElement('div'); el.id = 'rejoin'; el.innerHTML = '<b>Menyambung ulang…</b><small>Skormu aman. Jangan tutup halaman ini.</small>'; document.body.append(el); }
+  if (el) el.hidden = !on;
+}
+function hookHost(onFail) {
+  const seq = ++connSeq;
+  const c = peer.connect(PREFIX + joinCode, {reliable: true}); hostConn = c;
+  const failT = setTimeout(() => { if (seq === connSeq && !c.open) { try { c.close(); } catch (e) {} onFail(); } }, 12000);
+  const watch = setInterval(() => { if (seq !== connSeq || c.open) { clearInterval(watch); return; } if (c.peerConnection?.iceConnectionState === 'failed') { clearInterval(watch); clearTimeout(failT); onFail(); } }, 500);
+  c.on('open', () => {
+    if (seq !== connSeq) return;
+    clearTimeout(failT); rejoinN = 0; lastHostMsg = Date.now(); reconnecting(false);
+    mySkin = skinFrom3D(); c.send({t: 'join', name: joinName, skin: mySkin, look: myLook(), key: MYKEY});
+    myHead().then(d => { if (d && c.open) { heads[me] = d; c.send({t: 'head', data: d}); } });
+  });
+  c.on('data', m => { if (seq === connSeq) { lastHostMsg = Date.now(); clientHandle(m); } });
+  c.on('error', () => { if (seq === connSeq && !c.open) { clearTimeout(failT); onFail(); } });
+  c.on('close', () => { if (seq === connSeq && S) lostHost(); });
+}
+function lostHost() {
+  if (leaving || !S) return;
+  connSeq++; reconnecting(true);
+  if (++rejoinN > 25) { reconnecting(false); roomMsg('Koneksi ke host terputus. Muat ulang halaman untuk bergabung lagi.'); return; }
+  setTimeout(() => {
+    if (leaving) return;
+    if (peer.destroyed) {
+      peer = newPeer();
+      peer.on('open', id => { me = id; hookHost(lostHost); });
+      peer.on('error', () => setTimeout(lostHost, 500));
+      return;
+    }
+    if (peer.disconnected) { try { peer.reconnect(); } catch (e) {} }
+    hookHost(lostHost);
+  }, rejoinN === 1 ? 600 : 2500);
+}
+// the host pings every few seconds; silence for too long means the link died without telling us
+setInterval(() => {
+  if (!isHost && S && hostConn?.open && !leaving && Date.now() - lastHostMsg > 14000) { try { hostConn.close(); } catch (e) {} lostHost(); }
+  if (!isHost && hostConn?.open) hostConn.send({t: 'ping'});
+}, 4000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !isHost && S && !leaving && !hostConn?.open) { rejoinN = 0; lostHost(); } });
+
 async function joinRoom() {
   const code = $('#joincode').value.trim().toUpperCase();
   if (!/^[A-Z]{4}$/.test(code)) { homeErr('Kode ruangan terdiri dari 4 huruf.'); return; }
   if (!(await prepare())) return;
-  const name = myName();
+  joinName = myName(); joinCode = code;
   $('#join').disabled = true;
   if (!qs.get('server')) iceList = await iceServers();
   peer = newPeer();
-  let joinTimer = 0;
+  const noRoute = 'Tidak bisa tersambung ke host. Biasanya karena jaringannya berbeda (misalnya data seluler). Coba pakai Wi-Fi yang sama dengan host, atau minta host mengisi Relay TURN di Pengaturan.';
   const giveUp = why => {
-    if (S) return; clearTimeout(joinTimer);
-    homeErr(why); $('#join').disabled = false;
+    if (S) return;
+    connSeq++; homeErr(why); $('#join').disabled = false;
     try { peer.destroy(); } catch (e) {}
   };
-  const noRoute = 'Tidak bisa tersambung ke host. Biasanya karena jaringannya berbeda (misalnya data seluler). Coba pakai Wi-Fi yang sama dengan host, atau minta host mengisi Relay TURN di Pengaturan.';
-  peer.on('open', id => {
-    me = id;
-    hostConn = peer.connect(PREFIX + code, {reliable: true});
-    joinTimer = setTimeout(() => giveUp(noRoute), 20000);
-    const pc = () => hostConn.peerConnection;
-    const watch = setInterval(() => { const st = pc()?.iceConnectionState; if (st === 'failed') { clearInterval(watch); giveUp(noRoute); } if (S || !hostConn) clearInterval(watch); }, 500);
-    hostConn.on('error', () => giveUp(noRoute));
-    hostConn.on('open', () => { clearTimeout(joinTimer); mySkin = skinFrom3D(); hostConn.send({t: 'join', name, skin: mySkin, look: myLook()}); myHead().then(d => { if (d) { heads[me] = d; hostConn.send({t: 'head', data: d}); } }); });
-    hostConn.on('data', clientHandle);
-    hostConn.on('close', () => { roomMsg('Koneksi ke host terputus. Muat ulang halaman untuk bergabung lagi.'); });
-  });
+  peer.on('open', id => { me = id; if (!S) hookHost(() => giveUp(noRoute)); });
   peer.on('error', e => {
-    $('#join').disabled = false; clearTimeout(joinTimer);
+    if (S) { if (e.type === 'peer-unavailable' || e.type === 'network' || e.type === 'server-error') setTimeout(lostHost, 300); return; }
+    $('#join').disabled = false; connSeq++;
     if (e.type === 'peer-unavailable') homeErr(`Ruangan ${code} tidak ditemukan. Pastikan kodenya benar dan layar host tetap menyala dengan halaman game terbuka.`);
-    else if (!S) homeErr('Gagal tersambung (' + e.type + '). Cek koneksi internet lalu coba lagi.');
+    else homeErr('Gagal tersambung (' + e.type + '). Cek koneksi internet lalu coba lagi.');
   });
+  peer.on('disconnected', () => { if (!leaving) try { peer.reconnect(); } catch (e) {} });
 }
 
+const clipAB = {};
 function clientHandle(m) {
   if (m.t === 'state') { if (!S) enterRoom(); applyState(m.s); }
-  else if (m.t === 'clip') { clipBufs[m.id] = decode(m.ab).catch(() => null); }
+  else if (m.t === 'clip') { clipAB[m.id] = m.ab; clipBufs[m.id] = decode(m.ab).catch(() => null); }
   else if (m.t === 'cue') { visualCue(m); if (S?.audioAll) runCue(m); }
+  else if (m.t === 'ping') {}
   else if (m.t === 'react') showReaction(m.e, m.id, m.to);
   else if (m.t === 'head' && okHead(m.data)) { heads[m.id] = m.data; renderStage(); }
 }
 
 // ---------- host logic ----------
+const keyOf = {}, seenAt = {};
+// a player came back with a new connection id: move everything of theirs over to it
+function renameId(o, n) {
+  const walk = v => {
+    if (Array.isArray(v)) v.forEach((x, i) => { if (x === o) v[i] = n; else if (x && typeof x === 'object') walk(x); });
+    else if (v && typeof v === 'object' && !(v instanceof ArrayBuffer) && !ArrayBuffer.isView(v)) for (const k of Object.keys(v)) {
+      const x = v[k]; if (x === o) v[k] = n; else if (x && typeof x === 'object') walk(x);
+      if (k === o) { v[n] = v[o]; delete v[o]; }
+    }
+  };
+  walk(S);
+  for (const m of [clips, R, heads, keyOf, reactLimit, pending]) if (o in m) { m[n] = m[o]; delete m[o]; }
+  if (best?.id === o) best.id = n;
+  if (votes) walk(votes);
+  const old = actors.get(o); if (old) { old.remove(); actors.delete(o); }
+}
+setInterval(() => {
+  if (!isHost || !S) return;
+  const now = Date.now();
+  for (const [id, c] of conns) { if (c.open) c.send({t: 'ping'}); if (now - (seenAt[id] || now) > 16000) { try { c.close(); } catch (e) {} conns.delete(id); dropPlayer(id); } }
+}, 4000);
 function addPlayer(id, name, skin, look) {
   S.players.push({id, name: String(name).slice(0, 16), skin: cleanSkin(skin), look: cleanLook(look), total: 0, online: true, inRound: S.phase === 'lobby', st: '', score: null, melody: 0, rhythm: 0, note: ''});
 }
@@ -1311,13 +1462,22 @@ function dropPlayer(id) {
   if (S.phase === 'make' && id === S.maker) skipRound(`${p.name} keluar sebelum membuat suara.`);
 }
 function hostHandle(id, m) {
-  const p = S.players.find(x => x.id === id);
+  let p = S.players.find(x => x.id === id);
+  seenAt[id] = Date.now();
+  if (m.t === 'ping') return;
   if (m.t === 'join') {
+    const k = typeof m.key === 'string' ? m.key.slice(0, 40) : '';
+    const back = !p && k ? S.players.find(x => keyOf[x.id] === k && x.id !== id) : null;
+    if (back) { const oc = conns.get(back.id); if (oc && oc !== conns.get(id)) { try { oc.close(); } catch (e) {} conns.delete(back.id); } renameId(back.id, id); }
+    if (k) keyOf[id] = k;
+    p = S.players.find(x => x.id === id);
     if (p) { p.online = true; p.name = String(m.name).slice(0, 16); p.skin = cleanSkin(m.skin); p.look = cleanLook(m.look); }
     else if (S.players.length >= 8) { conns.get(id)?.send({t: 'cue', what: 'full'}); return; }
     else addPlayer(id, m.name, m.skin, m.look);
     for (const [hid, d] of Object.entries(heads)) if (hid !== id) conns.get(id)?.send({t: 'head', id: hid, data: d});
     pushState();
+  } else if (m.t === 'vote' && p && S.phase === 'vote' && votes && !S.vote?.win && S.vote.cands.includes(m.for) && m.for !== id) {
+    votes[id] = m.for; S.vote.n = Object.keys(votes).length; pushState();
   } else if (m.t === 'status' && p) {
     if ((S.phase === 'record' || (S.phase === 'make' && p.id === S.maker)) && p.st !== 'done') { p.st = m.st; pushState(); }
   } else if (m.t === 'head' && p && okHead(m.data)) {
@@ -1524,7 +1684,8 @@ async function runScene() {
   S.team = {pct: Math.round(avg * 10), stars, tj}; S.starSum += stars;
   cueAll({what: 'crowd', kind: stars >= 3 ? 'cheer' : stars === 2 ? 'clap' : 'boo'}); if (stars >= 4) { cueAll({what: 'confetti'}); cueAll({what: 'vibe', k: 'disco'}); } else if (stars <= 1) cueAll({what: 'vibe', k: 'flop'});
   await sleep(1600);
-  S.phase = 'recap'; S.show = null; pushState();
+  await runVote(tl.filter(x => !x.fill).map(x => x.id));
+  S.phase = 'recap'; S.show = null; S.vote = null; pushState();
   cueAll({what: stars >= 3 ? 'fanfare' : 'ding'});
 }
 let finishing = false;
@@ -1578,7 +1739,8 @@ async function runShow() {
     cueAll({what: mk.score >= 30 ? 'fanfare' : 'ding'}); cueAll({what: 'crowd', kind: 'clap'});
     await sleep(3600);
   }
-  S.phase = 'wheel'; S.show = null; pushState();
+  await runVote(order.filter(id => clips[id]?.buf));
+  S.phase = 'wheel'; S.show = null; S.vote = null; pushState();
 }
 const WHEEL = [
   {t: 'Bonus +15', k: 'bonus', bg: '#00898a', fg: '#fff'},
@@ -1668,6 +1830,29 @@ async function intro(k, top, text) {
   await sleep(INTRO_MS);
 }
 
+// ---------- audience vote: who was the funniest this round ----------
+const VOTE_T = 15, VOTE_BONUS = 10;
+let votes = null;
+async function runVote(cands) {
+  cands = cands.filter(id => S.players.find(p => p.id === id));
+  const voters = () => S.players.filter(p => p.online);
+  if (cands.length < 2 || voters().length < 2) return;
+  votes = {};
+  S.phase = 'vote'; S.vote = {cands, n: 0, of: voters().length, win: null, tally: null}; S.deadline = Date.now() + VOTE_T * 1000; pushState();
+  cueAll({what: 'intro', k: 'vote', top: 'Voting penonton', text: 'Siapa paling lucu?'});
+  const end = Date.now() + VOTE_T * 1000;
+  while (Date.now() < end && S.phase === 'vote') { S.vote.of = voters().length; if (Object.keys(votes).length >= S.vote.of) break; await sleep(250); }
+  if (S.phase !== 'vote') return;
+  const tally = {}; for (const v of Object.values(votes)) tally[v] = (tally[v] || 0) + 1;
+  const max = Math.max(0, ...Object.values(tally)), win = max ? cands.filter(id => tally[id] === max) : [];
+  S.deadline = 0; S.vote.tally = tally; S.vote.win = win;
+  for (const id of cands) { const n = tally[id] || 0; if (n) statOf(id).votes = (statOf(id).votes || 0) + n; }
+  for (const id of win) { const p = S.players.find(x => x.id === id); if (p) { p.total += VOTE_BONUS; p.note = `Paling lucu +${VOTE_BONUS}`; } }
+  pushState();
+  if (win.length) { cueAll({what: 'intro', k: 'award', top: `🤣 Paling lucu · ${max} suara`, text: win.map(nameOf).join(' & ')}); cueAll({what: 'crowd', kind: 'cheer'}); await sleep(3000); }
+  else { await sleep(800); }
+}
+
 // ---------- end of the game: podium reveal, fun titles, best-moment replay ----------
 let best = null, finSeq = 0;
 const statOf = id => ((S.stats ||= {})[id] ||= {});
@@ -1680,6 +1865,7 @@ function makeAwards() {
   const st = S.stats || {}, out = [];
   const top = (f, min = 1) => { let b = null, bv = 0; for (const p of S.players) { const v = f(st[p.id] || {}); if (v >= min && v > bv) { bv = v; b = p; } } return b ? {id: b.id, v: bv} : null; };
   const add = (e, t, sub, r) => { if (r) out.push({e, t, id: r.id, sub: sub(r.v), shown: false}); };
+  add('🤣', 'Paling Lucu', v => `${v} suara penonton`, top(s => s.votes || 0));
   add('🎯', 'Paling Mirip', v => `skor ${v} dalam satu ronde`, top(s => s.best || 0));
   add('🍅', 'Raja Tomat', v => `kena ${v} tomat`, top(s => s.tomato || 0));
   add('💸', 'Paling Disawer', v => `disawer ${v} kali`, top(s => s.money || 0));
@@ -1734,6 +1920,28 @@ function hostFinSkip() {
   for (const a of S.fin.awards) a.shown = true;
   S.fin.reveal = S.fin.n; S.fin.step = 'done'; S.fin.done = true; pushState();
 }
+// save or share a recording: the phone's share sheet when it has one, otherwise a download
+const myVote = {r: -1, id: null};
+const bestAB = () => isHost ? best?.ab : clipAB.__best;
+function sniffType(ab) {
+  const u = new Uint8Array(toAB(ab).slice(0, 12)), str = String.fromCharCode(...u);
+  if (u[0] === 0x1a && u[1] === 0x45) return ['audio/webm', 'webm'];
+  if (str.startsWith('OggS')) return ['audio/ogg', 'ogg'];
+  if (str.slice(4, 8) === 'ftyp') return ['audio/mp4', 'm4a'];
+  return ['audio/webm', 'webm'];
+}
+async function saveClip(ab, name, mime) {
+  const [t, ext] = sniffType(ab), type = (mime || t).split(';')[0], safe = name.replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').slice(0, 80) + '.' + ext;
+  const file = new File([toAB(ab)], safe, {type});
+  try { if (navigator.canShare?.({files: [file]})) { await navigator.share({files: [file], title: 'Panggung Tiru'}); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = safe; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-vote]'); if (!b || !S || S.phase !== 'vote' || b.disabled) return;
+  myVote.r = S.round; myVote.id = b.dataset.vote; sendHost({t: 'vote', for: b.dataset.vote}); renderPanel(true);
+});
+
 // count-in that fills the stage while you get ready to record (only on your screen)
 function bigCount(txt, go) {
   const layer = $('#fxl'); if (!layer) return;
@@ -1836,7 +2044,7 @@ async function doRecord() {
     };
     tick();
   });
-  rec.stop(); await done; src.disconnect(); $('.stage')?.classList.remove('recon');
+  rec.stop(); await done; src.disconnect(); $('.stage')?.classList.remove('recon'); myRec.mime = rec.mimeType;
   const blob = new Blob(chunks, {type: rec.mimeType});
   myRec.ab = await blob.arrayBuffer();
   try { myRec.buf = await decode(myRec.ab); } catch (e) { myRec.buf = null; }
@@ -1867,6 +2075,35 @@ function submitMine() {
 }
 
 // ---------- rendering ----------
+// 2D stand-in for the 3D character (used where WebGL isn't available): same colours, build and head picture
+let figN = 0;
+function figure(look, head) {
+  const L = cleanLook(look) || {c: {}, p: {}}, C = {shirt: '#ff3d7f', pants: '#30344f', shoe: '#ffd23f', skin: '#f2c49b', ...L.c};
+  const q = (k, lo = 0.6, hi = 1.6) => Math.min(hi, Math.max(lo, L.p[k] ?? 1));
+  const H = q('height', 0.7, 1.35), G = q('girth', 0.6, 1.8), B = q('belly', 0, 1.6), HS = q('head', 0.75, 1.4), LL = q('legLen', 0.7, 1.4), AL = q('armLen', 0.7, 1.4), LM = q('limb', 0.7, 1.5);
+  const cx = 110, gy = 230, hr = 30 * HS, tw = 22 * G + 5 * B;
+  let legH = 60 * LL * H, torH = 58 * H;
+  const fit = (gy - 8 - 18 - 2 * hr) / (legH + torH); if (fit < 1) { legH *= fit; torH *= fit; }
+  const hipY = gy - 12 - legH, topY = hipY - torH, hy = topY - 6 - hr;
+  const lw = 9 * LM * (0.85 + 0.15 * G), lx = 13 * Math.min(1.4, 0.8 + 0.25 * G), aw = 7.5 * LM * (0.85 + 0.15 * G), armH = 54 * AL * H, sx = tw + aw * 0.6;
+  const id = 'fh' + (++figN), K2 = 'stroke="#1b1712" stroke-width="4" stroke-linejoin="round"';
+  const face = head
+    ? `<clipPath id="${id}"><circle cx="${cx}" cy="${hy}" r="${hr}"/></clipPath><circle cx="${cx}" cy="${hy}" r="${hr}" fill="${C.skin}"/><image href="${head}" x="${cx - hr}" y="${hy - hr}" width="${hr * 2}" height="${hr * 2}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${hy}" r="${hr}" fill="none" ${K2}/>`
+    : `<circle cx="${cx}" cy="${hy}" r="${hr}" fill="${C.skin}" ${K2}/><circle cx="${cx - hr * 0.34}" cy="${hy - hr * 0.08}" r="${hr * 0.11}" fill="#1b1712"/><circle cx="${cx + hr * 0.34}" cy="${hy - hr * 0.08}" r="${hr * 0.11}" fill="#1b1712"/><circle cx="${cx - hr * 0.55}" cy="${hy + hr * 0.25}" r="${hr * 0.13}" fill="#ff7a8a" opacity=".5"/><circle cx="${cx + hr * 0.55}" cy="${hy + hr * 0.25}" r="${hr * 0.13}" fill="#ff7a8a" opacity=".5"/><ellipse class="mouth" cx="${cx}" cy="${hy + hr * 0.38}" rx="${hr * 0.18}" ry="${hr * 0.07}" fill="#7a1f2b"/>`;
+  return `<svg viewBox="0 0 220 240" aria-hidden="true"><g class="bob">
+<ellipse cx="${cx}" cy="${gy + 2}" rx="${tw + 14}" ry="6" fill="#0004"/>
+<rect x="${cx - lx - lw}" y="${hipY - 4}" width="${lw * 2}" height="${legH + 6}" rx="${lw}" fill="${C.pants}" ${K2}/>
+<rect x="${cx + lx - lw}" y="${hipY - 4}" width="${lw * 2}" height="${legH + 6}" rx="${lw}" fill="${C.pants}" ${K2}/>
+<ellipse cx="${cx - lx - 3}" cy="${gy - 6}" rx="${lw + 7}" ry="8" fill="${C.shoe}" ${K2}/>
+<ellipse cx="${cx + lx + 3}" cy="${gy - 6}" rx="${lw + 7}" ry="8" fill="${C.shoe}" ${K2}/>
+<rect x="${cx - sx - aw}" y="${topY + 6}" width="${aw * 2}" height="${armH}" rx="${aw}" fill="${C.shirt}" ${K2} transform="rotate(8 ${cx - sx} ${topY + 10})"/>
+<circle cx="${cx - sx - armH * 0.14}" cy="${topY + 8 + armH}" r="${aw + 2}" fill="${C.skin}" ${K2}/>
+<path d="M${cx - tw} ${topY + 14} Q${cx - tw} ${topY} ${cx - tw + 14} ${topY} L${cx + tw - 14} ${topY} Q${cx + tw} ${topY} ${cx + tw} ${topY + 14} L${cx + tw + 8 * B} ${hipY - 10} Q${cx + tw + 8 * B} ${hipY + 6} ${cx + tw - 6} ${hipY + 6} L${cx - tw + 6} ${hipY + 6} Q${cx - tw - 8 * B} ${hipY + 6} ${cx - tw - 8 * B} ${hipY - 10} Z" fill="${C.shirt}" ${K2}/>
+<path d="M${cx - tw * 0.55} ${topY + 10} Q${cx} ${topY + 22} ${cx + tw * 0.55} ${topY + 10}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="5" stroke-linecap="round"/>
+<rect x="${cx - 7}" y="${topY - 9}" width="14" height="12" rx="4" fill="${C.skin}" ${K2}/>
+${face}
+<g class="marm" style="transform-origin:${cx + sx}px ${topY + 10}px"><rect x="${cx + sx - aw}" y="${topY + 6}" width="${aw * 2}" height="${armH}" rx="${aw}" fill="${C.shirt}" ${K2} transform="rotate(-8 ${cx + sx} ${topY + 10})"/><circle cx="${cx + sx + armH * 0.14}" cy="${topY + 8 + armH}" r="${aw + 2}" fill="${C.skin}" ${K2}/><rect class="mic" x="${cx + sx + armH * 0.14 - 4}" y="${topY + armH - 12}" width="8" height="18" rx="3" fill="#c9ced6" ${K2}/></g></g></svg>`;
+}
 function parrot(skin, view = '0 0 220 240') {
   const k = cleanSkin(skin), [, b, w] = COLORS[k.c];
   return `<svg viewBox="${view}" aria-hidden="true"><g class="bob">
@@ -1893,11 +2130,11 @@ function renderStage() {
   for (const [id, el] of actors) if (!list.find(p => p.id === id)) { el.remove(); actors.delete(id); }
   list.forEach(p => {
     let el = actors.get(p.id);
-    const sk = JSON.stringify(cleanSkin(p.skin));
+    const hd = S ? heads[p.id] : null, sk = JSON.stringify(p.look || myLook()) + (hd ? hd.length + hd.slice(-24) : '');
     if (!el || el.dataset.k !== sk) {
       el?.remove();
       el = document.createElement('div'); el.className = 'actor'; el.dataset.k = sk;
-      el.innerHTML = `<div class="badge"></div>${parrot(p.skin)}<div class="tag"></div>`; el.dataset.pid = p.id;
+      el.innerHTML = `<div class="badge"></div>${figure(p.look || (S ? null : myLook()), hd)}<div class="tag"></div>`; el.dataset.pid = p.id;
       actors.set(p.id, el);
     }
     cast.append(el);
@@ -1925,7 +2162,7 @@ function renderStage() {
     el.classList.toggle('rec', cls.includes('rec'));
   });
   const rb = $('#reactbar');
-  if (rb) { if (!rb.children.length) rb.innerHTML = REACTS.map((r, i) => `<button data-react="${i}" title="${r.n}" aria-label="${r.n}">${r.e}<small>${r.n}</small></button>`).join(''); rb.hidden = !(S && ['show', 'recap', 'final', 'wheel', 'listen', 'round'].includes(S.phase)); }
+  if (rb) { if (!rb.children.length) rb.innerHTML = REACTS.map((r, i) => `<button data-react="${i}" title="${r.n}" aria-label="${r.n}">${r.e}<small>${r.n}</small></button>`).join(''); rb.hidden = !(S && ['show', 'recap', 'final', 'wheel', 'listen', 'round', 'vote'].includes(S.phase)); }
   if (S && window.Stage3D?.judges) {
     const sh = S.phase === 'show' ? S.show : null, step = sh?.step;
     const curP = sh && sh.i >= 0 ? S.players.find(p => p.id === sh.order[sh.i]) : null;
@@ -1996,7 +2233,8 @@ function renderSign() {
   } else if (ph === 'wheel') {
     if (!S.wheel) h = `Ronde ${S.round + 1} selesai`;
     else h = S.wheel.done ? `${esc(S.wheel.text)}` : `Roda berputar…`;
-  } else if (ph === 'round') h = S.double ? `Ronde terakhir!<small>Poin ganda ×2</small>` : `Ronde ${S.round + 1}<small>dari ${S.nr}</small>`;
+  } else if (ph === 'vote') h = S.vote?.win?.length ? `Paling lucu!<small>${S.vote.win.map(id => esc(nameOf(id))).join(' & ')}</small>` : `Siapa paling lucu?<small>Voting penonton</small>`;
+  else if (ph === 'round') h = S.double ? `Ronde terakhir!<small>Poin ganda ×2</small>` : `Ronde ${S.round + 1}<small>dari ${S.nr}</small>`;
   else if (ph === 'final') {
     const top = S.players.slice().sort((a, b) => b.total - a.total)[0], f = S.fin;
     if (f && f.reveal < f.n) h = `Siapa juaranya?<small>${f.reveal ? `Juara ${f.n - f.reveal + 1}: ${esc(nameOf(S.players.slice().sort((a, b) => b.total - a.total)[f.n - f.reveal]?.id))}` : 'Drumroll…'}</small>`;
@@ -2020,15 +2258,15 @@ let panelKey = '', setOpen = false;
 function renderPanel(force) {
   if (!S) return;
   const P = $('#room'), ph = S.phase, mine = S.players.find(p => p.id === me);
-  const key = [ph, isHost, S.round, S.mode, !!S.fInfo, S.listenStep, myRec.state, S.wheel?.seq, S.wheel?.done, S.show?.i, S.show?.step, S.show?.jn, S.fin ? [S.fin.reveal, S.fin.step, S.fin.awards.filter(a => a.shown).length, S.fin.done].join(',') : '', S.double, ['lobby', 'show', 'final', 'wheel', 'recap', 'cast'].includes(ph) ? JSON.stringify(S.players.map(p => [p.name, p.total, p.online, p.score, p.note])) : '', ph === 'lobby' ? [S.nr, S.recTime, S.audioAll, S.src, S.nlib, isHost ? libVer + libMsg : ''] : ''].join('|');
+  const key = [ph, isHost, S.round, S.mode, !!S.fInfo, S.listenStep, myRec.state, S.wheel?.seq, S.wheel?.done, S.show?.i, S.show?.step, S.show?.jn, S.vote ? [S.vote.n, !!S.vote.win, myVote.id].join(',') : '', S.fin ? [S.fin.reveal, S.fin.step, S.fin.awards.filter(a => a.shown).length, S.fin.done].join(',') : '', S.double, ['lobby', 'show', 'final', 'wheel', 'recap', 'cast'].includes(ph) ? JSON.stringify(S.players.map(p => [p.name, p.total, p.online, p.score, p.note])) : '', ph === 'lobby' ? [S.nr, S.recTime, S.audioAll, S.src, S.nlib, isHost ? libVer + libMsg : ''] : ''].join('|');
   if (!force && key === panelKey) return;
   panelKey = key;
   const board = () => `<ol class="board">${S.players.slice().sort((a, b) => b.total - a.total).map(p => `<li><span><i class="chip" style="background:${p.look?.c?.shirt || '#ff3d7f'}"></i>${esc(p.name)}${p.id === me ? ' (kamu)' : ''}</span><span class="r">${p.score != null ? '+' + p.score : ''}</span><b>${p.total}</b>${p.note ? `<em>${esc(p.note)}</em>` : ''}</li>`).join('')}</ol>`;
   const recUI = (st, hearLabel) => {
     if (st === 'count') return `<div class="big" id="count">3</div><p>Bersiap…</p>`;
     if (st === 'recording') return `<div class="big" id="count" style="font-size:40px">Rekam!</div><div class="meter"><i id="lvl"></i></div><div class="meter"><i id="pbar" style="background:var(--teal)"></i></div><button id="stoprec">Selesai</button>`;
-    if (st === 'sent') return `<p style="font-size:20px;font-weight:800">Terkirim ✓</p><div class="row"><button id="hearmine">Dengar punyaku</button></div>`;
-    return `<div class="row">${hearLabel ? `<button id="hearorig">${hearLabel}</button>` : ''}<button class="go" id="dorec">${st === 'ready' ? 'Rekam ulang' : 'Rekam'}</button>${st === 'ready' ? `<button id="hearmine">Dengar punyaku</button><button class="go" id="sendrec">Kirim</button>` : ''}</div>`;
+    if (st === 'sent') return `<p style="font-size:20px;font-weight:800">Terkirim ✓</p><div class="row"><button id="hearmine">Dengar punyaku</button><button id="savemine">Simpan rekamanku</button></div>`;
+    return `<div class="row">${hearLabel ? `<button id="hearorig">${hearLabel}</button>` : ''}<button class="go" id="dorec">${st === 'ready' ? 'Rekam ulang' : 'Rekam'}</button>${st === 'ready' ? `<button id="hearmine">Dengar punyaku</button><button id="savemine">Simpan</button><button class="go" id="sendrec">Kirim</button>` : ''}</div>`;
   };
   const sc = SCENES[S.scene];
   const roleCard = id => { const bi = S.roles[id]; if (bi == null || !sc) return ''; const b = sc.beats[bi]; return `<div class="rolecard"><span class="small">Peranmu</span><b>${esc(b.r)}</b><p>${esc(b.act)}</p><p class="say">“${esc(b.say)}”</p></div>`; };
@@ -2071,6 +2309,10 @@ function renderPanel(force) {
     else h = `<h2>Rekam tiruanmu</h2><div class="timer" aria-hidden="true"><i id="tbar"></i></div><p id="tleft" style="font-weight:800"></p>${recUI(myRec.state, S.mode === 'bikin' ? 'Dengar ' + esc(nameOf(S.maker)) : 'Dengar asli')}`;
   } else if (ph === 'collect') {
     h = `<h2>Menilai…</h2>`;
+  } else if (ph === 'vote') {
+    const V = S.vote, mv = myVote.r === S.round ? myVote.id : null, look = id => S.players.find(p => p.id === id)?.look?.c?.shirt || '#ff3d7f';
+    if (V.win) h = V.win.length ? `<h2>Paling lucu: ${V.win.map(id => esc(nameOf(id))).join(' & ')}</h2><p style="font-weight:800">+${VOTE_BONUS} poin dari penonton</p>${board()}` : `<h2>Tidak ada yang memilih</h2>${board()}`;
+    else h = `<h2>Siapa paling lucu?</h2><p>Pilih satu. Yang paling banyak dipilih dapat +${VOTE_BONUS}.</p><div class="timer"><i class="vt" style="animation-duration:${Math.max(0, S.remain || 0)}ms"></i></div><div class="votes">${V.cands.map(id => `<button class="vbtn${mv === id ? ' on' : ''}" data-vote="${esc(id)}" ${id === me ? 'disabled' : ''}><i class="chip" style="background:${look(id)}"></i>${esc(nameOf(id))}${id === me ? ' (kamu)' : mv === id ? ' ✓' : ''}</button>`).join('')}</div><p class="small" style="font-weight:700">${V.n} dari ${V.of} sudah memilih</p>`;
   } else if (ph === 'round') {
     h = `<h2>${S.double ? 'Ronde terakhir: poin ganda!' : `Ronde ${S.round + 1} dari ${S.nr}`}</h2>${board()}`;
   } else if (ph === 'show') {
@@ -2086,7 +2328,8 @@ function renderPanel(force) {
     const podium = `<div class="podium">${[1, 0, 2].map(k => rk[k] ? (open(k) ? `<div class="pstep p${k + 1}${fresh(k) ? ' new' : ''}"><span class="pname"><i class="chip" style="background:${rk[k].look?.c?.shirt || '#ff3d7f'}"></i>${esc(rk[k].name)}</span><b>${rk[k].total}</b><div class="pblock">${k + 1}</div></div>` : `<div class="pstep p${k + 1} hid"><span class="pname">???</span><b>?</b><div class="pblock">${k + 1}</div></div>`) : '').join('')}</div>`;
     const aw = f?.awards?.filter(a => a.shown) || [];
     const awards = aw.length ? `<div class="awards">${aw.map((a, i) => `<div class="aw${i === aw.length - 1 && !f.done && f.step === 'awards' ? ' new' : ''}"><span>${a.e}</span><div><b>${esc(a.t)}</b><i>${esc(nameOf(a.id))}</i><small>${esc(a.sub)}</small></div></div>`).join('')}</div>` : '';
-    const btns = isHost ? (done ? `<div class="row"><button class="go" id="again">Main lagi</button><button id="tolobby">Kembali ke lobi</button></div>` : `<div class="row"><button id="finskip">Lewati</button></div>`) : (done ? `<p>Menunggu host…</p>` : '');
+    const saveB = done && f?.best && bestAB() ? `<button id="savebest">Simpan momen terbaik</button>` : '';
+    const btns = isHost ? (done ? `<div class="row"><button class="go" id="again">Main lagi</button><button id="tolobby">Kembali ke lobi</button>${saveB}</div>` : `<div class="row"><button id="finskip">Lewati</button></div>`) : (done ? `<div class="row">${saveB}</div><p>Menunggu host…</p>` : '');
     h = (S.mode === 'adegan' && done ? `<h2>${S.starSum}/${S.nr * 5} ★</h2><p style="font-weight:800">MVP: ${esc(mvp?.name || '-')}</p>` : `<h2>${done ? 'Juara!' : f?.step === 'best' ? 'Momen terbaik' : f?.step === 'awards' ? 'Penghargaan' : 'Siapa juaranya?'}</h2>`) + podium + awards + (done ? board() : '') + btns;
   }
   P.innerHTML = h + `<p class="err" id="roommsg" ${alertBox ? '' : 'hidden'} style="margin-top:16px">${esc(alertBox)}</p>`;
@@ -2094,7 +2337,7 @@ function renderPanel(force) {
 }
 
 function enterRoom() {
-  stopMicTest();
+  stopMicTest(); setTimeout(keepAwake, 100);
   for (const id of ['#menu', '#joinp', '#skinp', '#setp', '#createp']) $(id).hidden = true;
   $('#createset').innerHTML = '';
   $('#room').hidden = false; $('#roomtag').hidden = false; $('#exit').hidden = false;
@@ -2498,6 +2741,28 @@ async function testRecord() {
   btn.disabled = false;
 }
 
+// ---------- how to play: three cards, shown on the first visit ----------
+let tutI = 0;
+document.body.append($('#tut'));
+function tutShow(i) {
+  tutI = i; const sl = [...document.querySelectorAll('#tut .tutslides section')], dots = [...document.querySelectorAll('#tut .tutdots i')];
+  sl.forEach((x, k) => { x.hidden = k !== i; }); dots.forEach((x, k) => x.classList.toggle('on', k === i));
+  $('#tutnext').textContent = i === sl.length - 1 ? 'Ayo main!' : 'Lanjut';
+}
+function tutOpen() { $('#tut').hidden = false; tutShow(0); $('#tutnext').focus(); }
+function tutClose() { $('#tut').hidden = true; try { localStorage.setItem('pp-tut', '1'); } catch (e) {} }
+$('#howto').addEventListener('click', tutOpen);
+$('#tutskip').addEventListener('click', tutClose);
+$('#tutnext').addEventListener('click', () => { if (tutI >= 2) tutClose(); else tutShow(tutI + 1); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#tut').hidden) tutClose(); });
+try { if (!localStorage.getItem('pp-tut') && !location.hash) setTimeout(tutOpen, 600); } catch (e) {}
+
+// ---------- keep the screen on while in a room, and make the game installable ----------
+let wakeLock = null;
+async function keepAwake() { try { if (S && !document.hidden && navigator.wakeLock && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } } catch (e) {} }
+document.addEventListener('visibilitychange', keepAwake);
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !qs.get('server')) navigator.serviceWorker.register('panggung-tiru-sw.js', {scope: './panggung-tiru'}).catch(() => {});
+
 // ---------- events ----------
 try { $('#myname').value = $('#joinname').value = localStorage.getItem('pp-name') || ''; } catch (e) {}
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
@@ -2529,7 +2794,7 @@ $('#roomtag').addEventListener('click', e => {
   if (!S) return; const t = e.currentTarget, link = location.href.split('#')[0] + '#' + S.code;
   navigator.clipboard?.writeText(link).then(() => { t.classList.add('copied'); setTimeout(() => t.classList.remove('copied'), 1600); }, () => {});
 });
-$('#exit').addEventListener('click', () => { location.href = location.pathname + location.search; });
+$('#exit').addEventListener('click', () => { leaving = true; location.href = location.pathname + location.search; });
 if (/^#[A-Za-z]{4}$/.test(location.hash)) { $('#joincode').value = location.hash.slice(1).toUpperCase(); go('join'); }
 $('#createbtn').addEventListener('click', createRoom);
 $('#createname').addEventListener('input', () => { $('#myname').value = $('#createname').value; });
@@ -2554,6 +2819,8 @@ $('#room').addEventListener('click', e => {
   else if (id === 'nextround' && isHost) hostNext();
   else if (id === 'again' && isHost) hostAgain();
   else if (id === 'finskip' && isHost) hostFinSkip();
+  else if (id === 'savemine' && myRec.ab) saveClip(myRec.ab, `Panggung-Tiru-${myName()}-ronde-${(S?.round || 0) + 1}`, myRec.mime);
+  else if (id === 'savebest' && bestAB()) saveClip(bestAB(), `Panggung-Tiru-momen-terbaik-${S.fin.best.name}-${S.fin.best.score}`);
   else if (id === 'tolobby' && isHost) hostLobby();
 });
 $('#room').addEventListener('change', e => { if (isHost && S.phase === 'lobby') setChange(e, S, roomCfgChanged); });

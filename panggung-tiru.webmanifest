@@ -1,0 +1,16 @@
+{
+  "name": "Panggung Tiru",
+  "short_name": "Panggung Tiru",
+  "description": "Game pesta tiru suara bareng teman.",
+  "start_url": "panggung-tiru.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#140b08",
+  "theme_color": "#7a1026",
+  "lang": "id",
+  "icons": [
+    {"src": "panggung-tiru-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "panggung-tiru-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

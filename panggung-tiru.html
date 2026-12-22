@@ -294,9 +294,12 @@ body.inmenu .sheet{color-scheme:light}
 .flyemo.splat::after{content:"";display:block;width:74px;height:60px;margin-left:-37px;background:radial-gradient(circle at 30% 40%,#e0302a 0 14px,#0000 15px),radial-gradient(circle at 62% 52%,#c71f1a 0 20px,#0000 21px),radial-gradient(circle at 48% 24%,#ff4d3d 0 10px,#0000 11px),radial-gradient(circle at 82% 28%,#e0302a 0 6px,#0000 7px),radial-gradient(circle at 18% 74%,#e0302a 0 7px,#0000 8px);animation:splat .9s forwards}
 @keyframes splat{0%{transform:scale(.3)}25%{transform:scale(1.15)}100%{transform:scale(1);opacity:0}}
 #reactbar{position:absolute;right:12px;bottom:40px;z-index:7;display:flex;gap:4px;padding:5px;background:#1b0a0ed9;border:2px solid #ffd23f99;border-radius:999px;box-shadow:0 6px 16px #0008}
-#reactbar button{min-height:44px;min-width:44px;padding:0;font-size:22px;line-height:1;border:0;background:transparent;box-shadow:none;border-radius:50%}
+#reactbar button{min-height:48px;min-width:48px;padding:3px 2px 2px;font-size:21px;line-height:1;border:0;background:transparent;box-shadow:none;border-radius:14px;display:grid;justify-items:center;gap:2px}
+#reactbar button small{font:600 9px/1 var(--f-ui);color:#ffd23f;letter-spacing:.02em;white-space:nowrap}
+.fxtxt{position:absolute;z-index:8;font:400 clamp(18px,2.4vw,26px)/1 var(--f-sign);color:#fff6dc;-webkit-text-stroke:1.5px #1b1712;text-shadow:0 3px 0 #1b1712,0 0 14px #ff3d7f99;white-space:nowrap;pointer-events:none}
+.fxtxt.big{font-size:clamp(24px,3.4vw,36px);color:#ffd23f}
 #reactbar button:hover{background:#ffffff26}
-@media(max-width:640px){#reactbar{left:50%;right:auto;transform:translateX(-50%);bottom:26px}}
+@media(max-width:640px){#reactbar{left:50%;right:auto;transform:translateX(-50%);bottom:24px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:calc(100% - 16px);border-radius:18px;gap:0}#reactbar button{min-width:0;font-size:19px}}
 .desk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px;padding:16px 10px 4px;border-radius:18px;background:linear-gradient(#6e1024,#3a0812);box-shadow:inset 0 -16px 0 #2a0710,0 6px 0 #1b1712}
 .judge{display:grid;justify-items:center;gap:6px;position:relative;padding-bottom:14px}
 .jface{width:clamp(64px,9vw,96px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff6dc,#ffd9a8);border:4px solid var(--jc);box-shadow:0 4px 0 #0007;overflow:hidden}
@@ -472,8 +475,8 @@ input[type=range]{width:100%;accent-color:var(--pink);padding:0;border:0;backgro
     </div>
     <div class="card">
       <h3>Koneksi</h3>
-      <label class="field">Relay TURN (opsional)<input id="turnurl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://namaapp.metered.live/api/v1/turn/credentials?apiKey=…"></label>
-      <p class="small" id="turnmsg">Isi di HP host kalau teman dari jaringan lain tidak bisa masuk.</p>
+      <label class="field">Relay pribadi (opsional)<input id="turnurl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://namaapp.metered.live/api/v1/turn/credentials?apiKey=…"></label>
+      <p class="small" id="turnmsg">Relay bawaan sudah aktif. Isi ini hanya kalau masih ada yang gagal masuk.</p>
     </div>
   </section>
   <section class="panel" id="room" hidden></section>
@@ -1146,9 +1149,18 @@ async function getMic(force) {
 const PREFIX = 'parrotparty-v1-';
 const qs = new URLSearchParams(location.search);
 let iceCache = null;
+// the free Open Relay TURN server (Metered) with its published static-auth secret: time-limited credentials per the TURN REST scheme
+async function openRelay() {
+  const user = (Math.floor(Date.now() / 1000) + 12 * 3600) + ':panggungtiru', enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode('openrelayprojectsecret'), {name: 'HMAC', hash: 'SHA-1'}, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(user)));
+  const h = 'staticauth.openrelay.metered.ca';
+  return {urls: [`turn:${h}:80`, `turn:${h}:80?transport=tcp`, `turn:${h}:443`, `turns:${h}:443?transport=tcp`], username: user, credential: btoa(String.fromCharCode(...sig))};
+}
 async function iceServers() {
   if (iceCache) return iceCache;
   const base = [{urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}, {urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp'}];
+  try { base.unshift(await openRelay()); } catch (e) {}
   let list = base, relay = false;
   if (SET.turn) {
     try {
@@ -1258,7 +1270,7 @@ function clientHandle(m) {
   if (m.t === 'state') { if (!S) enterRoom(); applyState(m.s); }
   else if (m.t === 'clip') { clipBufs[m.id] = decode(m.ab).catch(() => null); }
   else if (m.t === 'cue') { visualCue(m); if (S?.audioAll) runCue(m); }
-  else if (m.t === 'react') showReaction(m.e, m.id);
+  else if (m.t === 'react') showReaction(m.e, m.id, m.to);
   else if (m.t === 'head' && okHead(m.data)) { heads[m.id] = m.data; renderStage(); }
 }
 
@@ -1287,8 +1299,9 @@ function hostHandle(id, m) {
     for (const c of conns.values()) if (c.open && c.peer !== id) c.send({t: 'head', id, data: m.data});
   } else if (m.t === 'react' && p && Number.isInteger(m.e) && REACTS[m.e]) {
     const now = Date.now(); if (now - (reactLimit[id] || 0) < 300) return; reactLimit[id] = now;
-    for (const c of conns.values()) if (c.open) c.send({t: 'react', e: m.e, id});
-    showReaction(m.e, id);
+    const to = S.players.some(q => q.id === m.to) ? m.to : null;
+    for (const c of conns.values()) if (c.open) c.send({t: 'react', e: m.e, id, to});
+    showReaction(m.e, id, to);
   } else if (m.t === 'pick' && p) {
     if (S.phase === 'make' && p.id === S.maker && !S.fInfo && S.cards[m.i]) { S.fInfo = S.cards[m.i]; pickedKey = cardKeys[m.i]; pushState(); }
   } else if (m.t === 'submit' && p) receiveSubmit(p, m.ab);
@@ -1727,7 +1740,7 @@ function renderStage() {
     el.classList.toggle('rec', cls.includes('rec'));
   });
   const rb = $('#reactbar');
-  if (rb) { if (!rb.children.length) rb.innerHTML = REACTS.map((e, i) => `<button data-react="${i}" aria-label="Reaksi ${e}">${e}</button>`).join(''); rb.hidden = !(S && ['show', 'recap', 'final', 'wheel', 'listen'].includes(S.phase)); }
+  if (rb) { if (!rb.children.length) rb.innerHTML = REACTS.map((r, i) => `<button data-react="${i}" title="${r.n}" aria-label="${r.n}">${r.e}<small>${r.n}</small></button>`).join(''); rb.hidden = !(S && ['show', 'recap', 'final', 'wheel', 'listen'].includes(S.phase)); }
   if (S && window.Stage3D?.judges) {
     const sh = S.phase === 'show' ? S.show : null, step = sh?.step;
     const curP = sh && sh.i >= 0 ? S.players.find(p => p.id === sh.order[sh.i]) : null;
@@ -2043,7 +2056,6 @@ function crowdSound(kind) {
     for (let k = 0; k < 7; k++) { const o = c.createOscillator(); o.type = 'sawtooth'; const f = 105 + Math.random() * 45; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 0.85, t + 2.2); o.connect(bp); o.start(t); o.stop(t + 2.3); }
   } else if (kind === 'gasp') noiseHit(t, 0.7, 'bandpass', 1400, 1, 0.2, 0.05);
 }
-function popSfx(e) { if (e === 4) { noiseHit(audio().currentTime, 0.18, 'lowpass', 700, 1, 0.5); blip(90, 0.15, 'sine', 0.4); } else blip([660, 880, 990, 740][e] || 700, 0.07, 'triangle', 0.12); }
 const tick = () => blip(1320, 0.03, 'triangle', 0.05);
 
 // confetti over the stage
@@ -2070,32 +2082,67 @@ function visualCue(m) {
 }
 
 // emoji reactions
-const REACTS = ['👏', '😂', '😍', '🔥', '🍅'];
+const REACTS = [
+  {e: '👏', k: 'clap', n: 'Tepuk', say: 'PROK PROK!'},
+  {e: '😂', k: 'laugh', n: 'Ngakak', say: 'WKWKWK'},
+  {e: '😍', k: 'heart', n: 'Love', say: 'AAAA LOVE!'},
+  {e: '🔥', k: 'fire', n: 'Gas', say: 'GASSS!'},
+  {e: '🍅', k: 'tomato', n: 'Tomat', say: 'PLOK!'},
+  {e: '💸', k: 'money', n: 'Sawer', say: 'SAWER!'},
+  {e: '✋', k: 'shoo', n: 'Hus hus', say: 'HUS HUS HUS!'},
+  {e: '👀', k: 'eye', n: 'Side eye', say: '👀'}
+];
 let lastReact = 0, recentReacts = [];
 const reactLimit = {};
+// who a reaction lands on: the performer, the spotlight, the winner, or someone else in the room
+function reactTarget() {
+  const f = focusId() || spotOn; if (f) return f;
+  if (S?.phase === 'final') return S.players.slice().sort((a, b) => b.total - a.total)[0]?.id;
+  const others = S?.players.filter(p => p.online && p.id !== me) || [];
+  return (others[Math.floor(Math.random() * others.length)] || S?.players[0])?.id;
+}
 function sendReact(e) {
   const now = performance.now(); if (now - lastReact < 350) return; lastReact = now;
-  sendHost({t: 'react', e});
+  sendHost({t: 'react', e, to: reactTarget()});
 }
-function showReaction(e, id) {
-  const layer = $('#fxl'), st = $('.stage'); if (!layer || !st || !REACTS[e]) return;
+function reactSound(k) {
+  const c = audio(), t = c.currentTime;
+  if (k === 'tomato') setTimeout(() => { noiseHit(audio().currentTime, 0.22, 'lowpass', 600, 1, 0.7); blip(85, 0.18, 'sine', 0.5); }, 650);
+  else if (k === 'money') { blip(1568, 0.08, 'square', 0.12); blip(2093, 0.25, 'square', 0.12, 0.09); for (let i = 0; i < 5; i++) noiseHit(t + 0.2 + i * 0.09, 0.05, 'highpass', 6000, 1, 0.12); }
+  else if (k === 'shoo') for (let i = 0; i < 3; i++) noiseHit(t + i * 0.28, 0.2, 'bandpass', 2600, 1.2, 0.5, 0.03);
+  else if (k === 'eye') { const o = c.createOscillator(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.setValueAtTime(207, t + 0.25); o.frequency.exponentialRampToValueAtTime(130, t + 1.1); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2); o.connect(g); g.connect(out); o.start(t); o.stop(t + 1.25); }
+  else if (k === 'heart') { blip(988, 0.12, 'sine', 0.15); blip(1319, 0.2, 'sine', 0.15, 0.1); }
+  else if (k === 'fire') noiseHit(t, 0.8, 'bandpass', 900, 0.6, 0.3, 0.15);
+  else if (k === 'clap') for (let i = 0; i < 6; i++) noiseHit(t + i * 0.11, 0.04, 'bandpass', 1800, 1.4, 0.3);
+  else if (k === 'laugh') for (let i = 0; i < 4; i++) blip(520 - i * 30, 0.09, 'triangle', 0.12, i * 0.13);
+}
+function showReaction(e, id, to) {
+  const R2 = REACTS[e], layer = $('#fxl'), st = $('.stage'); if (!layer || !st || !R2) return;
   const sr = st.getBoundingClientRect(), from = actors.get(id)?.getBoundingClientRect();
   const x0 = from && from.width ? from.left - sr.left + from.width / 2 : sr.width * (0.15 + Math.random() * 0.7);
   const el = document.createElement('div'); el.className = 'flyemo';
-  el.innerHTML = `${REACTS[e]}<small>${esc(nameOf(id))}</small>`;
+  el.innerHTML = `${R2.e}<small>${esc(nameOf(id))}</small>`;
   el.style.left = x0 + 'px'; el.style.top = (sr.height - 40) + 'px'; layer.append(el);
-  popSfx(e);
-  const target = e === 4 ? actors.get(focusId() || spotOn) : null, tr = target?.getBoundingClientRect();
+  reactSound(R2.k);
+  const tgt = actors.get(to), tr = tgt?.getBoundingClientRect();
+  const in3d = !!window.Stage3D?.react?.(R2.k, to);
+  // a shout next to the player it lands on
   if (tr && tr.width) {
+    const say = document.createElement('div'); say.className = 'fxtxt' + (R2.k === 'shoo' ? ' big' : '');
+    say.textContent = R2.say; say.style.left = (tr.left - sr.left + tr.width / 2) + 'px'; say.style.top = (tr.top - sr.top - 14) + 'px';
+    setTimeout(() => { layer.append(say); say.animate([{transform: 'translate(-50%,-50%) scale(.3) rotate(-8deg)', opacity: 0}, {transform: 'translate(-50%,-90%) scale(1.15) rotate(4deg)', opacity: 1, offset: 0.25}, {transform: 'translate(-50%,-140%) scale(1) rotate(0)', opacity: 0}], {duration: 1500, easing: 'ease-out'}).onfinish = () => say.remove(); }, R2.k === 'tomato' ? 650 : 0);
+  }
+  if (R2.k === 'tomato' && !in3d && tr && tr.width) {
     const tx = tr.left - sr.left + tr.width / 2 - x0, ty = tr.top - sr.top + 30 - (sr.height - 40);
-    const a = el.animate([{transform: 'translate(-50%,0) rotate(0)'}, {transform: `translate(calc(-50% + ${tx / 2}px), ${ty - 120}px) rotate(300deg)`, offset: 0.5}, {transform: `translate(calc(-50% + ${tx}px), ${ty}px) rotate(620deg)`}], {duration: 750, easing: 'cubic-bezier(.3,.6,.6,1)'});
-    a.onfinish = () => { el.classList.add('splat'); el.style.transform = `translate(calc(-50% + ${tx}px), ${ty}px)`; noiseHit(audio().currentTime, 0.25, 'lowpass', 500, 1, 0.6); setTimeout(() => el.remove(), 900); };
+    const a = el.animate([{transform: 'translate(-50%,0) rotate(0)'}, {transform: `translate(calc(-50% + ${tx / 2}px), ${ty - 120}px) rotate(300deg)`, offset: 0.5}, {transform: `translate(calc(-50% + ${tx}px), ${ty}px) rotate(620deg)`}], {duration: 650, easing: 'cubic-bezier(.3,.6,.6,1)'});
+    a.onfinish = () => { el.classList.add('splat'); el.style.transform = `translate(calc(-50% + ${tx}px), ${ty}px)`; setTimeout(() => el.remove(), 900); };
+    tgt.animate([{transform: 'translateX(0)'}, {transform: 'translateX(-8px) rotate(-6deg)'}, {transform: 'translateX(6px) rotate(4deg)'}, {transform: 'translateX(0)'}], {duration: 450, delay: 650});
   } else {
     const drift = Math.random() * 80 - 40;
     el.animate([{transform: 'translate(-50%,0) scale(.6)', opacity: 0}, {transform: `translate(calc(-50% + ${drift / 2}px),-60px) scale(1.15)`, opacity: 1, offset: 0.2}, {transform: `translate(calc(-50% + ${drift}px),-230px) scale(1)`, opacity: 0}], {duration: 1700, easing: 'ease-out'}).onfinish = () => el.remove();
   }
   const now = performance.now(); recentReacts = recentReacts.filter(t => now - t < 2500); recentReacts.push(now);
-  if (recentReacts.length >= 5) { recentReacts = []; window.Stage3D?.crowd?.(e === 4 ? 'boo' : 'cheer', 1.6); }
+  if (recentReacts.length >= 5) { recentReacts = []; window.Stage3D?.crowd?.(['tomato', 'shoo'].includes(R2.k) ? 'boo' : 'cheer', 1.6); }
 }
 
 // ---------- background music: an original, generated "showtime" groove ----------
@@ -2681,7 +2728,7 @@ function frame(now) {
   if (!running) return;
   const t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
   const moving = !reduce.matches, tv = targetView(), k = moving ? 0.08 : 1;
-  if (mode === 'room') { roomFrame(t, dt, moving); animTheatre(t, dt, moving); renderer.render(scene, cam); requestAnimationFrame(frame); return; }
+  if (mode === 'room') { roomFrame(t, dt, moving); fxFrame(); animTheatre(t, dt, moving); renderer.render(scene, cam); requestAnimationFrame(frame); return; }
   view.fx += (tv.fx - view.fx) * k; view.fy += (tv.fy - view.fy) * k; view.zoom += (tv.zoom - view.zoom) * k;
   const autoSing = mode === 'menu' && moving && (t % 9) > 5.5;
   const wantSing = mode === 'skins' ? singManual : autoSing;
@@ -2751,7 +2798,8 @@ function syncCast() {
     if (!a) { a = {x: 0, z: 0.1, y: 0, sing: 0, lean: 0, walk: 0, cele: 0, clap: 0, phase: Math.random() * 6, born: true}; actors.set(x.id, a); }
     if (a.key !== key) {
       if (a.ch) { scene.remove(a.ch.root); disposeTree(a.ch.root); }
-      a.ch = buildCharacter(L.p, L.style, L.c, ht?.tex || null); a.ch.root.scale.setScalar(ROOM_S); scene.add(a.ch.root); a.key = key;
+      a.ch = buildCharacter(L.p, L.style, L.c, ht?.tex || null); a.ch.root.scale.setScalar(ROOM_S); scene.add(a.ch.root); a.key = key; a.splats = [];
+      a.headM = a.ch.headG.children.find(o => o.geometry?.type === 'SphereGeometry');
       a.ch.root.traverse(o => { if (o.material) o.userData.em = o.material.emissiveIntensity ?? 0; });
     }
     Object.assign(a, {i, rank: x.rank || 0, el: x.el, lit: x.lit, dim: x.dim, talk: x.talk, off: x.off, star: x.star, rec: x.rec, head: x.head});
@@ -2759,6 +2807,104 @@ function syncCast() {
 }
 const V = new THREE.Vector3();
 let camW = 0, lookY = 1.55;
+// ---------- reactions that land on a player: projectiles, splats and the player's response ----------
+const emoTex = new Map();
+function emoMat(ch) {
+  if (!emoTex.has(ch)) emoTex.set(ch, canvasTex(128, 128, (g, w, h) => { g.font = '92px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(ch, w / 2, h / 2 + 6); }));
+  return new THREE.SpriteMaterial({map: emoTex.get(ch), transparent: true, depthWrite: false});
+}
+const fx = [];
+const nowS = () => performance.now() / 1000;
+const ZV = new THREE.Vector3(0, 0, 1);
+function addFx(o) { o.t0 = nowS(); fx.push(o); return o; }
+function headWorld(a, out) { (a.headM || a.ch.headG).getWorldPosition(out); return out; }
+function splatOn(a) {
+  const hm = a.headM; if (!hm) return;
+  const hr = hm.geometry.parameters.radius, shape = new THREE.Shape(), n = 16, r = hr * (0.34 + Math.random() * 0.12);
+  for (let i = 0; i <= n; i++) { const an = i / n * Math.PI * 2, rr = r * (0.72 + Math.random() * 0.45) * (i % 4 === 0 ? 1.3 : 1); i ? shape.lineTo(Math.cos(an) * rr, Math.sin(an) * rr) : shape.moveTo(Math.cos(an) * rr, Math.sin(an) * rr); }
+  const mat = new THREE.MeshPhysicalMaterial({color: '#c0140c', roughness: 0.25, clearcoat: 1, emissive: '#3a0402', transparent: true, polygonOffset: true, polygonOffsetFactor: -4});
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(shape), mat);
+  const seeds = new THREE.MeshStandardMaterial({color: '#f3d36b', roughness: 0.4, transparent: true});
+  for (let k = 0; k < 5; k++) { const sd = new THREE.Mesh(new THREE.CircleGeometry(hr * 0.035, 8), seeds); sd.position.set((Math.random() - 0.5) * r, (Math.random() - 0.5) * r, 0.002); sd.scale.y = 1.6; sd.rotation.z = Math.random() * 3; m.add(sd); }
+  const dir = new THREE.Vector3((Math.random() - 0.5) * 0.7, 0.1 + (Math.random() - 0.4) * 0.6, 1).normalize();
+  m.position.copy(hm.position).addScaledVector(dir, hr * 1.005); m.quaternion.setFromUnitVectors(ZV, dir); m.rotateZ(Math.random() * 6);
+  a.ch.headG.add(m);
+  (a.splats ||= []).push(m); if (a.splats.length > 4) { const old = a.splats.shift(); old.removeFromParent(); }
+  addFx({dur: 12, up(k) { m.scale.setScalar(Math.min(1, k * 60)); const f = k > 0.75 ? 1 - (k - 0.75) / 0.25 : 1; mat.opacity = f; seeds.opacity = f; }, end() { m.removeFromParent(); }});
+  // juice drops
+  const hw = headWorld(a, new THREE.Vector3());
+  for (let k = 0; k < 7; k++) {
+    const d = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), mat), v = new THREE.Vector3((Math.random() - 0.5) * 1.6, 0.6 + Math.random() * 1.2, 0.4 + Math.random() * 0.8);
+    d.position.copy(hw).add(new THREE.Vector3(0, 0, hr * 0.8)); scene.add(d);
+    addFx({dur: 0.9, up(kk, e) { d.position.set(hw.x + v.x * e, hw.y + v.y * e - 4.9 * e * e, hw.z + hr * 0.8 + v.z * e); }, end() { d.removeFromParent(); }});
+  }
+}
+function throwAt(a, ch, onHit) {
+  const sp = new THREE.Sprite(emoMat(ch)); sp.scale.setScalar(0.42); scene.add(sp);
+  const from = new THREE.Vector3(), to = new THREE.Vector3();
+  V.set((Math.random() - 0.5) * 1.2, -1.1, 0.5).unproject(cam).sub(cam.position).normalize(); from.copy(cam.position).addScaledVector(V, 2.4);
+  addFx({dur: 0.65, up(k) { headWorld(a, to); to.z += 0.2; sp.position.lerpVectors(from, to, k); sp.position.y += Math.sin(Math.PI * k) * 1.1; sp.material.rotation = k * 9; }, end() { sp.removeFromParent(); onHit?.(); }});
+}
+function burst(a, ch, n, opt = {}) {
+  const base = headWorld(a, new THREE.Vector3());
+  for (let i = 0; i < n; i++) {
+    const sp = new THREE.Sprite(emoMat(ch)), s = opt.size || 0.3; sp.scale.setScalar(s); scene.add(sp);
+    const ang = Math.random() * Math.PI * 2, rad = 0.35 + Math.random() * 0.35, delay = i * (opt.stagger || 0.08), dur = opt.dur || 1.4;
+    addFx({dur: dur + delay, up(k, e) {
+      const q = Math.max(0, e - delay) / dur; sp.visible = e > delay;
+      if (opt.fall) sp.position.set(base.x + Math.cos(ang) * rad * 1.4 + Math.sin(e * 5 + i) * 0.15, base.y + 1.6 - q * 2.4, base.z + Math.sin(ang) * rad + 0.3);
+      else if (opt.rise) sp.position.set(base.x + Math.cos(ang + q * 3) * rad, base.y - 1.1 + q * 2.2, base.z + Math.sin(ang + q * 3) * rad + 0.3);
+      else sp.position.set(base.x + Math.cos(ang) * (rad + q * 0.3), base.y + 0.25 + Math.sin(ang) * 0.2 + q * 0.5, base.z + 0.35);
+      sp.material.opacity = q > 0.7 ? 1 - (q - 0.7) / 0.3 : 1; sp.material.rotation = opt.fall ? Math.sin(e * 6 + i) * 0.6 : 0;
+      sp.scale.setScalar(s * (q < 0.15 ? q / 0.15 : 1));
+    }, end() { sp.removeFromParent(); }});
+  }
+}
+// kind -> what flies and how the player reacts
+function react(kind, toId) {
+  if (mode !== 'room') return false;
+  const a = actors.get(toId); if (!a?.ch) return false;
+  const start = (r, dur) => { a.react = {kind: r, t0: nowS(), dur}; };
+  if (kind === 'tomato') throwAt(a, '🍅', () => { splatOn(a); start('hit', 1.3); });
+  else if (kind === 'money') { burst(a, '💵', 8, {fall: true, dur: 1.8, stagger: 0.1, size: 0.32}); start('happy', 2); }
+  else if (kind === 'heart') { burst(a, '💖', 6, {rise: true, dur: 1.6, size: 0.28}); start('shy', 1.8); }
+  else if (kind === 'fire') { burst(a, '🔥', 9, {rise: true, dur: 1.2, stagger: 0.06, size: 0.34}); start('dance', 1.8); }
+  else if (kind === 'clap') { burst(a, '👏', 4, {dur: 1.1, size: 0.3}); start('bow', 1.4); }
+  else if (kind === 'laugh') { burst(a, '😂', 4, {dur: 1.2, size: 0.32}); start('laugh', 1.5); }
+  else if (kind === 'shoo') {
+    const sp = new THREE.Sprite(emoMat('✋')); sp.scale.setScalar(0.55); scene.add(sp); const side = Math.random() < 0.5 ? -1 : 1;
+    addFx({dur: 1.4, up(k, e) { const hw = headWorld(a, VJ2); sp.position.set(hw.x + side * (1.4 - Math.min(1, k * 2) * 0.9) + Math.sin(e * 22) * 0.12 * (k > 0.4 ? 1 : 0), hw.y - 0.35, hw.z + 0.4); sp.material.opacity = k > 0.8 ? (1 - k) / 0.2 : 1; }, end() { sp.removeFromParent(); }});
+    start('shoo', 1.6); a.shooSide = -side;
+  } else if (kind === 'eye') { burst(a, '👀', 1, {dur: 1.8, size: 0.45}); start('side', 2); }
+  return true;
+}
+const VJ2 = new THREE.Vector3();
+function fxFrame() {
+  const t = nowS();
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const f = fx[i], e = t - f.t0, k = Math.min(1, e / f.dur);
+    f.up?.(k, e);
+    if (k >= 1) { fx.splice(i, 1); f.end?.(); }
+  }
+}
+// overrides the pose a reaction calls for (applied after the normal animation)
+function reactPose(a, moving) {
+  a.ch.headG.rotation.y = 0; a.ch.headG.rotation.z = 0; a.ch.body.rotation.y = 0;
+  const R = a.react; if (!R) return;
+  const e = nowS() - R.t0; if (e > R.dur) { a.react = null; return; }
+  const w = Math.sin(Math.min(1, e / R.dur) * Math.PI), ch = a.ch, root = ch.root;
+  const arms = (px, pz, el, wt = w) => { for (const arm of ch.arms) { arm.pivot.rotation.x += (px - arm.pivot.rotation.x) * wt; arm.pivot.rotation.z += (arm.side * pz - arm.pivot.rotation.z) * wt; arm.elbow.rotation.x += (el - arm.elbow.rotation.x) * wt; if (arm.mic) arm.mic.visible = false; } };
+  const wob = moving ? 1 : 0;
+  if (R.kind === 'hit') { root.position.z -= 0.28 * w; ch.body.rotation.x = -0.38 * w; ch.headG.rotation.z = Math.sin(e * 34) * 0.28 * w * wob; arms(-1.9, -0.35, -1.3); }
+  else if (R.kind === 'happy') { root.position.y += Math.abs(Math.sin(e * 10)) * 0.16 * w * wob; arms(-0.15, 2.7 + Math.sin(e * 9) * 0.2 * wob, -0.3); }
+  else if (R.kind === 'shy') { ch.body.rotation.z = Math.sin(e * 6) * 0.12 * w * wob; ch.headG.rotation.x = 0.3 * w; arms(-0.7, -0.5, -0.9); }
+  else if (R.kind === 'dance') { root.rotation.y += Math.sin(e * 11) * 0.45 * w * wob; root.position.y += Math.abs(Math.sin(e * 11)) * 0.08 * w * wob; for (const arm of ch.arms) { const up = (Math.sin(e * 11 + arm.side * 1.6) * 0.5 + 0.5) * w; arm.pivot.rotation.z = arm.side * (0.13 + 2.3 * up); arm.elbow.rotation.x = -0.4; if (arm.mic) arm.mic.visible = false; } }
+  else if (R.kind === 'bow') { ch.body.rotation.x = 0.55 * w; ch.headG.rotation.x = 0.2 * w; arms(0.3, 0.05, -0.2); }
+  else if (R.kind === 'laugh') { ch.body.rotation.x = (0.22 + Math.sin(e * 26) * 0.05 * wob) * w; ch.headG.rotation.x = -0.25 * w; arms(-0.9, -0.2, -1.4); }
+  else if (R.kind === 'shoo') { root.position.z -= 0.55 * w; root.position.x += (a.shooSide || 1) * 0.35 * w; ch.headG.rotation.x = 0.4 * w; ch.body.rotation.x = 0.15 * w; arms(0.1, 0.05, -0.1); }
+  else if (R.kind === 'side') { ch.headG.rotation.y = 0.75 * w; ch.headG.rotation.z = 0.12 * w; ch.body.rotation.y = -0.2 * w; }
+}
+
 // ---------- podium for the winners ----------
 const PODX = [0, -1.3, 1.3], PODH = [0.62, 0.42, 0.28], PODC = ['#ffd23f', '#dfe3ea', '#d08a4a'];
 const podium = {rise: 0, blocks: []};
@@ -3025,6 +3171,7 @@ function roomFrame(t, dt, moving) {
     ch.body.scale.y = 1 + (moving ? Math.sin(ph * 2) * 0.012 : 0);
     ch.body.rotation.z = moving ? Math.sin(ph * 5.5) * 0.05 * a.sing : 0;
     ch.headG.rotation.x = moving ? Math.sin(ph * 11) * 0.1 * a.sing : 0.2 * a.lean;
+    reactPose(a, moving);
     // name tag and badge follow the character
     if (a.el) {
       const top = a.y + ch.top * root.scale.y + 0.05;
@@ -3265,7 +3412,7 @@ $('#k-headclear').addEventListener('click', () => { headTex = null; try { localS
 // ---------- start ----------
 resize(); syncUI(); rebuild();
 try { const saved = localStorage.getItem('pp-head'); if (saved) { const img = new Image(); img.onload = () => headFromImage(img, false); img.src = saved; } } catch (e) {}
-window.Stage3D = {mode: setMode, costume: () => JSON.parse(JSON.stringify(costume)), cast, crowd: crowdMood, judges: setJudges};
+window.Stage3D = {mode: setMode, costume: () => JSON.parse(JSON.stringify(costume)), cast, crowd: crowdMood, judges: setJudges, react};
 setMode(mode);
 }
 

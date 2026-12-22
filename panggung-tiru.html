@@ -245,6 +245,7 @@ body.inroom #startgame{background:#ffd23f;font-size:21px;margin-top:16px}
 <section class="stage" aria-label="Panggung">
   <div class="valance"></div><div class="curtain l"></div><div class="curtain r"></div>
   <div class="floor"></div>
+  <div class="arch" aria-hidden="true"></div><div class="archb" aria-hidden="true"></div>
   <div id="spot"></div>
   <div id="sign" aria-live="polite">Panggung Tiru<small>Tiru suaranya, pamerkan di panggung</small></div>
   <div id="cast"></div>
@@ -3705,8 +3706,11 @@ function plankTex() {
 function buildTheatre(scene) {
   const env = new THREE.Group(), anim = {sweeps: [], bulbs: []};
   const floorTex = plankTex();
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 7), new THREE.MeshStandardMaterial({map: floorTex, roughness: 0.5}));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(18, 7), new THREE.MeshPhysicalMaterial({map: floorTex, roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.25}));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, -0.3); floor.receiveShadow = true; env.add(floor);
+  const ringTex = canvasTex(512, 512, (g, w) => { g.strokeStyle = 'rgba(255,214,120,0.55)'; g.lineWidth = 6; g.setLineDash([22, 16]); g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 8, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); g.lineWidth = 3; g.strokeStyle = 'rgba(255,214,120,0.3)'; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 30, 0, Math.PI * 2); g.stroke(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.fillStyle = 'rgba(255,214,120,0.55)'; g.beginPath(); g.arc(w / 2 + Math.cos(a) * (w / 2 - 8), w / 2 + Math.sin(a) * (w / 2 - 8), 9, 0, Math.PI * 2); g.fill(); } });
+  const ring = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 4.6), new THREE.MeshBasicMaterial({map: ringTex, transparent: true, depthWrite: false}));
+  ring.rotation.x = -Math.PI / 2; ring.position.set(0, 0.004, 0); env.add(ring);
   // stage front (apron) with footlights
   const apron = new THREE.Mesh(new THREE.BoxGeometry(18, 1.4, 0.3), new THREE.MeshStandardMaterial({color: '#2a140b', roughness: 0.6}));
   apron.position.set(0, -0.7, 3.15); env.add(apron);
@@ -3717,7 +3721,12 @@ function buildTheatre(scene) {
   for (const x of [-3, 0, 3]) { const l = new THREE.PointLight('#ffcf7a', 3, 4, 2); l.position.set(x, 0.25, 2.8); env.add(l); }
 
   // velvet: back curtain and side legs
-  const velvet = new THREE.MeshPhysicalMaterial({color: '#8f0f25', roughness: 0.9, sheen: 1, sheenRoughness: 0.4, sheenColor: new THREE.Color('#ff5a6e'), side: THREE.DoubleSide});
+  const pile = canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#c9c0c0'; g.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x++) { const v = 200 + Math.sin(x * 0.09) * 18 + Math.sin(x * 0.31 + 2) * 9 + (Math.random() - 0.5) * 14; g.fillStyle = `rgb(${v},${v - 6},${v - 6})`; g.fillRect(x, 0, 1, h); }
+    for (let i = 0; i < 9000; i++) { const a = Math.random() * 0.12; g.fillStyle = `rgba(${Math.random() < 0.5 ? '0,0,0' : '255,255,255'},${a})`; g.fillRect(Math.random() * w, Math.random() * h, 1, 2 + Math.random() * 4); }
+  }, [6, 2]);
+  const velvet = new THREE.MeshPhysicalMaterial({color: '#a3142c', map: pile, roughness: 0.92, sheen: 1, sheenRoughness: 0.38, sheenColor: new THREE.Color('#ff6a7e'), side: THREE.DoubleSide});
   const drape = (w, h, folds, amp) => {
     const geo = new THREE.PlaneGeometry(w, h, Math.round(w * 40), 6), p = geo.attributes.position;
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sin(x * folds) * amp + Math.sin(x * folds * 0.37 + 1) * amp * 0.5 + (y < -h / 2 + 0.3 ? 0.04 : 0)); }
@@ -3736,6 +3745,52 @@ function buildTheatre(scene) {
     for (let i = 1; i < 40; i += 2) {
       const c = warm[i % 4], m = new THREE.MeshStandardMaterial({color: c, emissive: c, emissiveIntensity: 2});
       const b = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 8), m); b.position.copy(pts[i]).add(new THREE.Vector3(0, -0.06, 0.02)); env.add(b); anim.bulbs.push(m);
+    }
+  }
+  // ---------- the set: a bulb arch behind the podium, like a TV variety-show stage ----------
+  {
+    const AZ = -3.28, AR = 3.05, AY = 0.05;
+    // sunburst panel filling the arch
+    const burst = canvasTex(1024, 512, (g, w, h) => {
+      const cx = w / 2, cy = h, R = Math.hypot(w / 2, h);
+      const bg = g.createRadialGradient(cx, cy, 30, cx, cy, R); bg.addColorStop(0, '#7a1630'); bg.addColorStop(0.55, '#3d0a18'); bg.addColorStop(1, '#22050d');
+      g.fillStyle = bg; g.fillRect(0, 0, w, h);
+      for (let k = 0; k < 28; k++) {
+        const a0 = Math.PI + k / 28 * Math.PI, a1 = a0 + Math.PI / 28 * 0.5;
+        g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a0, a1); g.closePath();
+        const rg = g.createRadialGradient(cx, cy, 40, cx, cy, R); rg.addColorStop(0, 'rgba(255,210,63,0.28)'); rg.addColorStop(1, 'rgba(255,120,60,0.02)'); g.fillStyle = rg; g.fill();
+      }
+      const glow = g.createRadialGradient(cx, cy, 0, cx, cy, h * 0.9); glow.addColorStop(0, 'rgba(255,190,120,0.35)'); glow.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = glow; g.fillRect(0, 0, w, h);
+    });
+    const panel = new THREE.Mesh(new THREE.CircleGeometry(AR - 0.12, 96, 0, Math.PI), new THREE.MeshBasicMaterial({map: burst, fog: false}));
+    panel.geometry.attributes.uv.array.forEach((v, i, arr) => { if (i % 2 === 1) arr[i] = v * 2 - 1; });
+    panel.geometry.attributes.uv.needsUpdate = true;
+    panel.position.set(0, AY, AZ - 0.02); env.add(panel);
+    // gilded frame: two arcs and a step at the foot
+    const gold = new THREE.MeshStandardMaterial({color: '#e0b64f', metalness: 0.85, roughness: 0.28});
+    for (const [r, t] of [[AR + 0.18, 0.07], [AR - 0.12, 0.045]]) { const arc = new THREE.Mesh(new THREE.TorusGeometry(r, t, 14, 160, Math.PI), gold); arc.position.set(0, AY, AZ); env.add(arc); }
+    for (const s of [-1, 1]) { const foot = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.22, 0.4), gold); foot.position.set(s * (AR + 0.03), AY + 0.06, AZ); env.add(foot); }
+    // the bulbs: instanced, so a hundred of them cost one draw call
+    const pts = [];
+    for (const [r, n] of [[AR + 0.02, 46], [AR - 0.34, 38]]) for (let i = 0; i <= n; i++) { const a = i / n * Math.PI; pts.push([Math.cos(a) * r, AY + Math.sin(a) * r, AZ + 0.06, i / n]); }
+    for (const s of [-1, 1]) for (let i = 0; i < 12; i++) pts.push([s * (AR + 0.75), 0.25 + i * 0.27, AZ + 0.3, i / 11]);
+    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.052, 12, 8), new THREE.MeshBasicMaterial({toneMapped: false}), pts.length);
+    const m4 = new THREE.Matrix4();
+    pts.forEach((p, i) => { m4.makeTranslation(p[0], p[1], p[2]); bulbs.setMatrixAt(i, m4); bulbs.setColorAt(i, new THREE.Color('#ffd98a')); });
+    env.add(bulbs); anim.arch = {bulbs, pts, c: new THREE.Color()};
+    // light columns on both sides hold those vertical bulb strips
+    const colM = new THREE.MeshStandardMaterial({color: '#1c0f0a', roughness: 0.4, metalness: 0.5});
+    for (const s of [-1, 1]) { const col = new THREE.Mesh(new RoundedBoxGeometry(0.22, 3.4, 0.22, 3, 0.04), colM); col.position.set(s * (AR + 0.75), 1.7, AZ + 0.18); env.add(col); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 12), gold); cap.position.set(s * (AR + 0.75), 3.48, AZ + 0.18); env.add(cap); }
+    // warm glow behind the podium gives the set some depth
+    const glowTex = canvasTex(256, 256, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, 'rgba(255,170,120,0.55)'); r.addColorStop(0.5, 'rgba(255,80,110,0.16)'); r.addColorStop(1, 'rgba(255,80,110,0)'); g.fillStyle = r; g.fillRect(0, 0, w, w); });
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 5), new THREE.MeshBasicMaterial({map: glowTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false}));
+    glow.position.set(0, 1.4, AZ + 0.4); env.add(glow); anim.glow = glow;
+    // speaker stacks at the wings
+    const cab = new THREE.MeshStandardMaterial({color: '#141012', roughness: 0.7}), cone = new THREE.MeshStandardMaterial({color: '#2b2a30', roughness: 0.5, metalness: 0.3}), grille = new THREE.MeshStandardMaterial({color: '#4a4650', roughness: 0.3, metalness: 0.6});
+    for (const s of [-1, 1]) for (let k = 0; k < 2; k++) {
+      const box = new THREE.Group(); box.position.set(s * 4.7, 0.42 + k * 0.84, -1.9 + k * 0.05); box.rotation.y = -s * 0.35; env.add(box);
+      const b = new THREE.Mesh(new RoundedBoxGeometry(0.95, 0.8, 0.7, 3, 0.04), cab); box.add(b);
+      for (const [y, r] of [[0.13, 0.25], [-0.25, 0.1]]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.6, 0.06, 32), cone); c.rotation.x = Math.PI / 2; c.position.set(0, y, 0.36); box.add(c); const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.018, 8, 32), grille); ring.position.set(0, y, 0.38); box.add(ring); }
     }
   }
   // round podium with gold trim
@@ -3911,6 +3966,12 @@ function animTheatre(t, dt, moving) {
       s.sl.target.position.copy(s.piv.position).addScaledVector(dir, 7);
     }
     anim.bulbs.forEach((m, i) => { m.emissiveIntensity = 1.4 + Math.max(0, Math.sin(t * 2.2 + i * 0.9)) * 1.6; });
+    if (anim.arch) {
+      const A = anim.arch, party = (typeof vib !== 'undefined' && vib.w) || 0;
+      A.pts.forEach((p, i) => { const ch = 0.5 + 0.5 * Math.sin(t * (4 + party * 6) - p[3] * 18 - (i % 2) * 1.5), on = ch > 0.55 ? 1 : 0.35; if (party > 0.05) A.c.setHSL((t * 0.4 + p[3]) % 1, 0.9, 0.5 + 0.2 * on); else A.c.setRGB(1.6 * on + 0.25, 1.15 * on + 0.15, 0.55 * on + 0.08); A.bulbs.setColorAt(i, A.c); });
+      A.bulbs.instanceColor.needsUpdate = true;
+      anim.glow.material.opacity = 0.85 + 0.15 * Math.sin(t * 1.3);
+    }
     const p = anim.dust.geometry.attributes.position;
     for (let i = 0; i < p.count; i++) { let y = p.getY(i) + dt * 0.08; if (y > 6) y = 0.2; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(t * 0.7 + i) * dt * 0.02); }
     p.needsUpdate = true;
@@ -4200,9 +4261,18 @@ function buildHouse() {
   wall.position.set(0, 2.2, 14.5); wall.rotation.y = Math.PI; g.add(wall);
   const m = ['#0d0406', '#120608', '#16070a'].map(c => new THREE.MeshBasicMaterial({color: c, fog: false}));
   const headG = new THREE.SphereGeometry(0.2, 14, 10), bodyG = new THREE.CapsuleGeometry(0.25, 0.25, 4, 10), backG = new THREE.BoxGeometry(0.62, 0.7, 0.12);
+  const seatM = new THREE.MeshBasicMaterial({color: '#4a0f1c', fog: false});
+  // balcony with a bulb rail and aisle lights, so the house glows like a real theatre
+  const goldB = new THREE.MeshStandardMaterial({color: '#e0b64f', metalness: 0.8, roughness: 0.3});
+  const balc = new THREE.Mesh(new THREE.BoxGeometry(22, 0.55, 0.5), new THREE.MeshBasicMaterial({color: '#2a0910', fog: false})); balc.position.set(0, PIT + 3.4, 12.2); g.add(balc);
+  const rail = new THREE.Mesh(new THREE.BoxGeometry(22, 0.06, 0.08), goldB); rail.position.set(0, PIT + 3.66, 11.95); g.add(rail);
+  const hb = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({color: '#ffd98a', toneMapped: false, fog: false}), 60), mh = new THREE.Matrix4();
+  for (let i = 0; i < 44; i++) { mh.makeTranslation(-10.5 + i * 0.5, PIT + 3.4, 11.92); hb.setMatrixAt(i, mh); }
+  for (let i = 0; i < 16; i++) { const s = i < 8 ? -1 : 1, k = i % 8; mh.makeTranslation(s * 5.6, PIT + 0.06 + k * 0.42, 6.0 + k * 1.0); hb.setMatrixAt(44 + i, mh); }
+  g.add(hb);
   for (let r = 0; r < 5; r++) for (let i = 0; i < 15; i++) {
     const x = (i - 7) * 0.72 + (r % 2) * 0.36, z = 6.0 + r * 1.0, y = PIT + 0.35 + r * 0.42, mt = m[(i + r) % 3];
-    const seat = new THREE.Mesh(backG, m[0]); seat.position.set(x, y + 0.05, z + 0.22); g.add(seat);
+    const seat = new THREE.Mesh(backG, seatM); seat.position.set(x, y + 0.05, z + 0.22); g.add(seat);
     if ((i * 5 + r * 3) % 7 === 0) continue;
     const p = new THREE.Group(); p.position.set(x, y, z);
     const b = new THREE.Mesh(bodyG, mt); b.position.y = 0.32; p.add(b);
@@ -4709,6 +4779,16 @@ body.inroom .board li.me{outline:3px solid #00898a;outline-offset:2px}
 .board li.gone{opacity:.55}
 .board li.bump b{color:#c4174f;animation:bump .9s ease-out}
 @keyframes bump{20%{transform:scale(1.3)}100%{transform:none}}
+.stage:not(.s3d){background:radial-gradient(ellipse 46% 60% at 50% 74%,#ff9e6b40,#0000 70%),radial-gradient(ellipse at 50% 30%,#4a1420,#140c08 72%)}
+.stage .arch,.stage .archb{display:none}
+.stage:not(.s3d) .arch{display:block;position:absolute;left:50%;bottom:24%;width:min(78%,620px);aspect-ratio:2/1;transform:translateX(-50%);border-radius:999px 999px 0 0;z-index:1;pointer-events:none;
+  background:repeating-conic-gradient(from -90deg at 50% 100%,#ffd23f26 0 4deg,#0000 4deg 9deg),radial-gradient(circle at 50% 100%,#7a1630 0,#3d0a18 60%,#22050d 100%);
+  border:7px solid #e0b64f;border-bottom:0;box-shadow:0 0 0 3px #1b1712,inset 0 0 0 3px #1b1712,0 0 40px #ffb36655}
+.stage:not(.s3d) .archb{display:block;position:absolute;left:50%;bottom:24%;width:calc(min(78%,620px) + 34px);aspect-ratio:2/1;transform:translateX(-50%) translateY(17px);border-radius:999px 999px 0 0;z-index:1;pointer-events:none;
+  border:6px dotted #ffe2a1;border-bottom:0;filter:drop-shadow(0 0 4px #ffcf7a) drop-shadow(0 0 10px #ff9e6b);animation:bulbs 1.2s steps(2) infinite}
+@keyframes bulbs{50%{border-color:#fff6d6;filter:drop-shadow(0 0 6px #ffe08a) drop-shadow(0 0 14px #ffb36b)}}
+.stage:not(.s3d) .floor{background:linear-gradient(#0000,#0005),repeating-linear-gradient(90deg,#a66a35 0 70px,#8f5a2b 70px 74px);box-shadow:inset 0 10px 18px #0007}
+body.inroom{background:#1a0d09 radial-gradient(ellipse at 50% 0,#4a1420,#1a0d09 62%) fixed;background-image:radial-gradient(ellipse at 50% 0,#4a142099,#0000 62%),repeating-linear-gradient(90deg,#ffffff05 0 2px,#0000 2px 26px);background-color:#1a0d09;background-attachment:fixed}
 /* the countdown */
 .timer{position:relative;height:34px;border-radius:12px;border:3px solid #1b1712;background:#f1e6cf;margin:4px 0 16px;box-shadow:inset 0 3px 0 #0001}
 .timer i{background:repeating-linear-gradient(-45deg,#00a3a3 0 14px,#00898a 14px 28px);border-right:3px solid #1b1712}

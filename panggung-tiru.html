@@ -470,6 +470,11 @@ input[type=range]{width:100%;accent-color:var(--pink);padding:0;border:0;backgro
       <label class="field">Musik <span id="musv" class="small"></span><input type="range" id="mus" min="0" max="1" step="0.05"></label>
       <div class="row"><button id="testsnd">Tes suara</button><button id="testfart">Tes kentut</button></div>
     </div>
+    <div class="card">
+      <h3>Koneksi</h3>
+      <label class="field">Relay TURN (opsional)<input id="turnurl" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://namaapp.metered.live/api/v1/turn/credentials?apiKey=…"></label>
+      <p class="small" id="turnmsg">Isi di HP host kalau teman dari jaringan lain tidak bisa masuk.</p>
+    </div>
   </section>
   <section class="panel" id="room" hidden></section>
 </main>
@@ -974,7 +979,7 @@ function cleanSkin(k) {
 }
 let mySkin = cleanSkin((() => { try { return JSON.parse(localStorage.getItem('pp-skin')); } catch (e) { return null; } })());
 if (!(() => { try { return localStorage.getItem('pp-skin'); } catch (e) { return null; } })()) mySkin.c = Math.floor(Math.random() * COLORS.length);
-const SET = Object.assign({micId: '', outId: '', vol: 0.8, music: 0.4, echo: false, noise: false}, (() => { try { return JSON.parse(localStorage.getItem('pp-settings')) || {}; } catch (e) { return {}; } })());
+const SET = Object.assign({micId: '', outId: '', vol: 0.8, music: 0.4, echo: false, noise: false, turn: ''}, (() => { try { return JSON.parse(localStorage.getItem('pp-settings')) || {}; } catch (e) { return {}; } })());
 const saveSet = () => { try { localStorage.setItem('pp-settings', JSON.stringify(SET)); } catch (e) {} };
 // the 3D look (body sliders, style, colours) and the uploaded head picture, shared with everyone in the room
 function cleanLook(l) {
@@ -1140,8 +1145,26 @@ async function getMic(force) {
 // ---------- network ----------
 const PREFIX = 'parrotparty-v1-';
 const qs = new URLSearchParams(location.search);
+let iceCache = null;
+async function iceServers() {
+  if (iceCache) return iceCache;
+  const base = [{urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478']}, {urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp'}];
+  let list = base, relay = false;
+  if (SET.turn) {
+    try {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+      const r = await fetch(SET.turn, {signal: ctl.signal}); clearTimeout(tm);
+      const got = r.ok ? await r.json() : null;
+      if (Array.isArray(got) && got.length) { list = [...got, ...base]; relay = true; }
+    } catch (e) {}
+  }
+  iceCache = Object.assign(list, {relay});
+  return iceCache;
+}
+let iceList = null;
 function newPeer(id) {
   const o = {debug: 0}, srv = qs.get('server');
+  if (iceList) o.config = {iceServers: [...iceList]};
   if (srv) { const [h, p] = srv.split(':'); Object.assign(o, {host: h, port: +p || 9000, path: '/', secure: false}); }
   return id ? new Peer(id, o) : new Peer(o);
 }
@@ -1178,6 +1201,7 @@ async function createRoom() {
   if (!(await prepare())) return;
   const name = myName(), code = genCode();
   $('#createbtn').disabled = true;
+  if (!qs.get('server')) iceList = await iceServers();
   isHost = true; peer = newPeer(PREFIX + code);
   peer.on('open', () => {
     me = 'host';
@@ -1203,17 +1227,29 @@ async function joinRoom() {
   if (!(await prepare())) return;
   const name = myName();
   $('#join').disabled = true;
+  if (!qs.get('server')) iceList = await iceServers();
   peer = newPeer();
+  let joinTimer = 0;
+  const giveUp = why => {
+    if (S) return; clearTimeout(joinTimer);
+    homeErr(why); $('#join').disabled = false;
+    try { peer.destroy(); } catch (e) {}
+  };
+  const noRoute = 'Tidak bisa tersambung ke host. Biasanya karena jaringannya berbeda (misalnya data seluler). Coba pakai Wi-Fi yang sama dengan host, atau minta host mengisi Relay TURN di Pengaturan.';
   peer.on('open', id => {
     me = id;
     hostConn = peer.connect(PREFIX + code, {reliable: true});
-    hostConn.on('open', () => { mySkin = skinFrom3D(); hostConn.send({t: 'join', name, skin: mySkin, look: myLook()}); myHead().then(d => { if (d) { heads[me] = d; hostConn.send({t: 'head', data: d}); } }); });
+    joinTimer = setTimeout(() => giveUp(noRoute), 20000);
+    const pc = () => hostConn.peerConnection;
+    const watch = setInterval(() => { const st = pc()?.iceConnectionState; if (st === 'failed') { clearInterval(watch); giveUp(noRoute); } if (S || !hostConn) clearInterval(watch); }, 500);
+    hostConn.on('error', () => giveUp(noRoute));
+    hostConn.on('open', () => { clearTimeout(joinTimer); mySkin = skinFrom3D(); hostConn.send({t: 'join', name, skin: mySkin, look: myLook()}); myHead().then(d => { if (d) { heads[me] = d; hostConn.send({t: 'head', data: d}); } }); });
     hostConn.on('data', clientHandle);
     hostConn.on('close', () => { roomMsg('Koneksi ke host terputus. Muat ulang halaman untuk bergabung lagi.'); });
   });
   peer.on('error', e => {
-    $('#join').disabled = false;
-    if (e.type === 'peer-unavailable') homeErr(`Ruangan ${code} tidak ditemukan. Cek kodenya, atau pastikan host masih membuka halamannya.`);
+    $('#join').disabled = false; clearTimeout(joinTimer);
+    if (e.type === 'peer-unavailable') homeErr(`Ruangan ${code} tidak ditemukan. Pastikan kodenya benar dan layar host tetap menyala dengan halaman game terbuka.`);
     else if (!S) homeErr('Gagal tersambung (' + e.type + '). Cek koneksi internet lalu coba lagi.');
   });
 }
@@ -2228,6 +2264,15 @@ $('#micsel').addEventListener('change', e => { SET.micId = e.target.value; saveS
 $('#outsel').addEventListener('change', e => { SET.outId = e.target.value; saveSet(); const c = audio(); if (c.setSinkId) c.setSinkId(SET.outId).catch(() => {}); playPrompt(PROMPTS[2]); });
 $('#optecho').addEventListener('change', e => { SET.echo = e.target.checked; saveSet(); if (stream) startMicTest(true); });
 $('#optnoise').addEventListener('change', e => { SET.noise = e.target.checked; saveSet(); if (stream) startMicTest(true); });
+$('#turnurl').value = SET.turn || '';
+$('#turnurl').addEventListener('change', async e => {
+  const v = e.target.value.trim();
+  if (v && !/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=[\w-]+$/i.test(v)) { $('#turnmsg').textContent = 'Formatnya harus link kredensial dari dashboard Metered.'; return; }
+  SET.turn = v; saveSet(); iceCache = null;
+  if (!v) { $('#turnmsg').textContent = 'Relay dimatikan.'; return; }
+  $('#turnmsg').textContent = 'Mengecek…';
+  const ice = await iceServers(); $('#turnmsg').textContent = ice.relay ? 'Relay aktif ✓' : 'Link tidak bisa dipakai. Cek lagi API key-nya.';
+});
 $('#mus').addEventListener('input', e => { SET.music = +e.target.value; e.target.style.setProperty('--f', SET.music * 100 + '%'); saveSet(); $('#musv').textContent = SET.music > 0 ? Math.round(SET.music * 100) + '%' : 'mati'; startMusic(); });
 $('#vol').addEventListener('input', e => { SET.vol = +e.target.value; e.target.style.setProperty('--f', SET.vol * 100 + '%'); saveSet(); $('#volv').textContent = Math.round(SET.vol * 100) + '%'; audio(); out.gain.value = SET.vol; });
 $('#testsnd').addEventListener('click', () => playPrompt(PROMPTS[0]));

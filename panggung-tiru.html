@@ -2204,7 +2204,7 @@ function startMusic() {
   MUS.next = c.currentTime + 0.1;
   setInterval(() => {
     const now = c.currentTime, want = musicWanted() && performance.now() > MUS.duckUntil;
-    MUS.g.gain.setTargetAtTime(want ? 0.55 * SET.music : 0.0001, now, want ? 0.6 : 0.15);
+    MUS.g.gain.setTargetAtTime(want ? 0.2 * SET.music : 0.0001, now, want ? 0.6 : 0.15);
     if (MUS.next < now) MUS.next = now + 0.05;
     while (MUS.next < now + 0.35) {
       if (want || MUS.g.gain.value > 0.003) musicStep(c, MUS.next, MUS.step);

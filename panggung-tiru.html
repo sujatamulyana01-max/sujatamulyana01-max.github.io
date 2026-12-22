@@ -2570,7 +2570,7 @@ const STARLINE = ['', 'Penonton bingung…', 'Lumayan!', 'Seru!', 'Hampir sempur
 function renderSign() {
   const sg = $('#sign');
   if (!S) {
-    sg.innerHTML = {menu: 'Panggung Tiru<small>Tiru suaranya, pamerkan di panggung</small>', join: 'Gabung ke pesta<small>Masukkan kode dari host</small>', skins: 'Gaya kamu keren!<small>Pilih warna bulu dan aksesori</small>', settings: 'Cek suara<small>Pastikan mic dan speaker siap</small>'}[screen] || '';
+    sg.innerHTML = {menu: 'Panggung Tiru<small>Tiru suaranya, pamerkan di panggung</small>', join: 'Gabung ke pesta<small>Masukkan kode dari host</small>', skins: 'Gaya kamu keren!<small>Pilih kostum, warna, dan bentuk badan</small>', settings: 'Cek suara<small>Pastikan mic dan speaker siap</small>'}[screen] || '';
     return;
   }
   const ph = S.phase, sc = curScene();
@@ -2614,7 +2614,7 @@ function renderSign() {
     else if (f?.step === 'awards') h = `Penghargaan spesial<small>${esc(top?.name || '')} juaranya!</small>`;
     else h = top ? `${esc(top.name)} juaranya!<small>${top.total} poin</small>` : 'Selesai!';
   }
-  if (sg.innerHTML !== h) sg.innerHTML = h;
+  if (sg.innerHTML !== h) { const first = sg.firstChild?.textContent !== new DOMParser().parseFromString(h, 'text/html').body.firstChild?.textContent; sg.innerHTML = h; if (first && !reduceMo()) sg.animate([{transform: 'translateY(-10px) scale(.92)', opacity: 0.2}, {transform: 'translateY(2px) scale(1.03)', opacity: 1, offset: 0.6}, {transform: 'none', opacity: 1}], {duration: 420, easing: 'cubic-bezier(.3,1.3,.5,1)'}); }
   const sc2 = sg.querySelector('[data-count]'), ck = S.round + ':' + S.show?.i;
   if (sc2 && ck !== countKey) {
     countKey = ck; const n = +sc2.dataset.count, t0 = performance.now();
@@ -2627,13 +2627,27 @@ let countKey = '';
 function roomMsg(t) { const el = $('#roommsg'); if (el) { el.textContent = t; el.hidden = false; } else alertBox = t; }
 let alertBox = '';
 let panelKey = '', setOpen = false;
+// scores count up instead of jumping, so a new total is noticed
+const shownTot = {};
+const reduceMo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUps() {
+  for (const li of document.querySelectorAll('#room .board li[data-pid]')) {
+    const b = li.querySelector('b'), id = li.dataset.pid, to = +b.textContent, from = shownTot[id];
+    shownTot[id] = to;
+    if (from == null || from === to || reduceMo()) continue;
+    const t0 = performance.now(), D = 900;
+    b.textContent = from; li.classList.add('bump');
+    const step = now => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3); b.textContent = Math.round(from + (to - from) * e); if (k < 1 && b.isConnected) requestAnimationFrame(step); else li.classList.remove('bump'); };
+    requestAnimationFrame(step);
+  }
+}
 function renderPanel(force) {
   if (!S) return;
   const P = $('#room'), ph = S.phase, mine = S.players.find(p => p.id === me);
   const key = [ph, isHost, S.round, S.mode, !!S.fInfo, S.listenStep, myRec.state, S.wheel?.seq, S.wheel?.done, S.show?.i, S.show?.step, S.show?.jn, S.vote ? [S.vote.n, !!S.vote.win, myVote.id].join(',') : '', S.vs ? S.vs.id + vidPct() + S.show?.step : '', S.fin ? [S.fin.reveal, S.fin.step, S.fin.awards.filter(a => a.shown).length, S.fin.done].join(',') : '', S.double, ['lobby', 'show', 'final', 'wheel', 'recap', 'cast'].includes(ph) ? JSON.stringify(S.players.map(p => [p.name, p.total, p.online, p.score, p.note])) : '', ph === 'lobby' ? [S.nr, S.recTime, S.audioAll, S.src, S.nlib, isHost ? libVer + libMsg : ''] : ''].join('|');
   if (!force && key === panelKey) return;
   panelKey = key;
-  const board = () => { const L = S.players.slice().sort((a, b) => b.total - a.total), top = L[0]?.total || 0; return `<ol class="board">${L.map((p, i) => `<li class="${i === 0 && top > 0 ? 'lead' : ''}${p.id === me ? ' me' : ''}${p.online === false ? ' gone' : ''}"><i class="rk" aria-hidden="true">${i + 1}</i><span class="nm"><i class="chip" style="background:${p.look?.c?.shirt || '#ff3d7f'}"></i>${esc(p.name)}${p.id === me ? '<small> kamu</small>' : ''}</span><span class="r">${p.score != null ? '+' + p.score : ''}</span><b>${p.total}</b>${p.note ? `<em>${esc(p.note)}</em>` : ''}</li>`).join('')}</ol>`; };
+  const board = () => { const L = S.players.slice().sort((a, b) => b.total - a.total), top = L[0]?.total || 0; return `<ol class="board">${L.map((p, i) => `<li data-pid="${esc(p.id)}" class="${i === 0 && top > 0 ? 'lead' : ''}${p.id === me ? ' me' : ''}${p.online === false ? ' gone' : ''}"><i class="rk" aria-hidden="true">${i + 1}</i><span class="nm"><i class="chip" style="background:${p.look?.c?.shirt || '#ff3d7f'}"></i>${esc(p.name)}${p.id === me ? '<small> kamu</small>' : ''}</span><span class="r">${p.score != null ? '+' + p.score : ''}</span><b>${p.total}</b>${p.note ? `<em>${esc(p.note)}</em>` : ''}</li>`).join('')}</ol>`; };
   const recUI = (st, hearLabel) => {
     const hear = hearLabel ? `<button id="hearorig" class="cbtn"><span aria-hidden="true">▶</span>${hearLabel}</button>` : '';
     if (st === 'count') return `<div class="console"><div class="recbtn counting" aria-live="assertive"><span class="rb-core"><b id="count">3</b></span><span class="rb-lbl">Siap…</span></div><div class="cside"><p class="chint">Tarik napas. Mulai bicara setelah hitungan habis.</p></div></div>`;
@@ -2713,6 +2727,7 @@ function renderPanel(force) {
     const btns = isHost ? (done ? `<div class="row"><button class="go" id="again">Main lagi</button><button id="tolobby">Kembali ke lobi</button>${saveB}</div>` : `<div class="row"><button id="finskip">Lewati</button></div>`) : (done ? `<div class="row">${saveB}</div><p>Menunggu host…</p>` : '');
     h = (S.mode === 'adegan' && done ? `<h2>${S.starSum}/${S.nr * 5} ★</h2><p style="font-weight:800">MVP: ${esc(mvp?.name || '-')}</p>` : `<h2>${done ? 'Juara!' : f?.step === 'best' ? 'Momen terbaik' : f?.step === 'awards' ? 'Penghargaan' : 'Siapa juaranya?'}</h2>`) + podium + awards + (done ? board() : '') + btns;
   }
+  queueMicrotask(countUps);
   P.innerHTML = `<div class="pwrap ph-${ph}">${h}<p class="err" id="roommsg" ${alertBox ? '' : 'hidden'} style="margin-top:16px">${esc(alertBox)}</p></div>`;
   if (ph === 'wheel') requestAnimationFrame(() => drawWheel());
 }
@@ -3280,12 +3295,18 @@ function buildCharacter(P, st, C, headTex, fitId) {
 
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const lr = 0.115 * P.limb * (0.85 + 0.15 * P.girth), legL = 0.6 * P.legLen * P.height, hipX = 0.18 * Math.min(1.4, 0.8 + 0.25 * P.girth), sh = P.shoe;
+  const legs = [], hipP = 0.2 + legL + lr * 0.5;
   for (const s of [-1, 1]) {
+    const n0 = body.children.length;
     const shoe = mesh(new RoundedBoxGeometry(0.34 * sh, 0.2, 0.52 * sh, 5, 0.09), mShoe); shoe.position.set(s * hipX, 0.12, 0.06 * sh); body.add(shoe);
     const sole = mesh(new RoundedBoxGeometry(0.36 * sh, 0.07, 0.54 * sh, 4, 0.03), mSole); sole.position.set(s * hipX, 0.035, 0.06 * sh); body.add(sole);
     const leg = mesh(new THREE.CapsuleGeometry(lr, legL, 8, 20), mPants); leg.position.set(s * hipX, 0.2 + legL / 2 + lr * 0.4, 0); body.add(leg);
     const cuff = torus(lr + 0.008, 0.025, mPants); cuff.rotation.x = Math.PI / 2; cuff.position.set(s * hipX, 0.27, 0); body.add(cuff);
     stitches(body, lr + 0.03, 0.31, 1, 18, s * hipX);
+    // gather this leg under a hip pivot so it can step
+    const lp = new THREE.Group(); lp.position.set(s * hipX, hipP, 0);
+    for (const o of body.children.slice(n0)) { o.position.x -= s * hipX; o.position.y -= hipP; lp.add(o); }
+    body.add(lp); legs.push({side: s, pivot: lp});
   }
   const hipY = 0.2 + legL + lr * 0.9;
   const zs = 0.76 * (1 + 0.42 * P.belly), g = P.girth;
@@ -3347,7 +3368,7 @@ function buildCharacter(P, st, C, headTex, fitId) {
   const headM = mesh(headGeo, headMat, 0.015); headM.position.y = hr * 0.92; headG.add(headM);
   if (fit) dress(fit, {st, C, body, headG, arms, hr, mesh, g, zs, tb, ys, T, hipY, neckY, sx, sy, legL, badge});
   const top = headG.position.y + hr * (fit && /chef|penyihir|satpam|batik/.test(fit) ? 2.5 : 1.84);
-  return {root, body, arms, headG, top};
+  return {root, body, arms, headG, top, legs};
 }
 
 
@@ -3923,10 +3944,10 @@ function syncCast() {
   lastList.forEach((x, i) => {
     let a = actors.get(x.id);
     const L = lookOf(x.look), ht = headTexFor(x.head), key = JSON.stringify(L) + '|' + (ht?.tex ? x.head.length : 0);
-    if (!a) { a = {x: 0, z: 0.1, y: 0, sing: 0, lean: 0, walk: 0, cele: 0, clap: 0, phase: Math.random() * 6, born: true}; actors.set(x.id, a); }
+    if (!a) { a = {x: 0, z: 0.1, y: 0, sing: 0, lean: 0, walk: 0, cele: 0, clap: 0, phase: Math.random() * 6, born: true, nextFid: 3 + Math.random() * 6, fid: null}; actors.set(x.id, a); }
     if (a.key !== key) {
       if (a.ch) { scene.remove(a.ch.root); disposeTree(a.ch.root); }
-      a.ch = buildCharacter(L.p, L.style, L.c, ht?.tex || null, L.o); a.ch.root.scale.setScalar(ROOM_S); scene.add(a.ch.root); a.key = key; a.splats = [];
+      a.ch = buildCharacter(L.p, L.style, L.c, ht?.tex || null, L.o); a.ch.root.scale.setScalar(ROOM_S); scene.add(a.ch.root); a.key = key; a.splats = []; a.spawnT = performance.now() / 1000;
       a.headM = a.ch.headG.children.find(o => o.geometry?.type === 'SphereGeometry');
       a.ch.root.traverse(o => { if (o.material) o.userData.em = o.material.emissiveIntensity ?? 0; });
     }
@@ -4017,7 +4038,6 @@ function fxFrame() {
 }
 // overrides the pose a reaction calls for (applied after the normal animation)
 function reactPose(a, moving) {
-  a.ch.headG.rotation.y = 0; a.ch.headG.rotation.z = 0; a.ch.body.rotation.y = 0;
   const R = a.react; if (!R) return;
   const e = nowS() - R.t0; if (e > R.dur) { a.react = null; return; }
   const w = Math.sin(Math.min(1, e / R.dur) * Math.PI), ch = a.ch, root = ch.root;
@@ -4196,26 +4216,52 @@ function setJudges(st) { judges.st = st || {focus: false, n: 0, js: null}; }
 const VJ = new THREE.Vector3();
 function judgeFrame(t, dt, moving) {
   if (!judges.g) buildJudges();
-  house.g.visible = judges.jf > 0.02;
+  house.g.visible = judges.jf > 0.02; judges.g.visible = judges.jf > 0.02;
+  if (!judges.g.visible) { for (const tg of judges.tags || []) if (tg.style.display !== 'none') tg.style.display = 'none'; if (!judges.st.focus) { for (const J of judges.list) { J.up = 0; J.v = 0; J.pad.visible = false; } return; } }
   if (house.g.visible) {
     const mood = performance.now() < crowdState.until ? crowdState.mood : 'idle';
     for (const s2 of house.seats) s2.p.position.y = s2.y0 + (moving ? (mood === 'cheer' ? Math.abs(Math.sin((t + s2.ph) * 7)) * 0.14 : Math.sin((t + s2.ph) * 1.6) * 0.012) : 0);
   }
   const st = judges.st, ke = moving ? 1 - Math.exp(-dt * 6) : 1;
+  const ant = st.focus && (!st.js || !st.n), dtc = moving ? Math.min(dt, 0.04) : 0;
   judges.list.forEach((J, i) => {
     const rev = !!st.js && i < st.n, s = rev ? st.js[i].s : 0, ch = J.ch, ph = t + J.ph;
-    if (rev && J.shown !== s) { paddleTex(J.rec, s); J.shown = s; J.pop = 1; }
-    if (!rev) J.shown = -1;
-    J.up += ((rev ? 1 : 0) - J.up) * ke; J.pop *= moving ? Math.exp(-dt * 4) : 0;
-    J.pad.visible = J.up > 0.15; J.pad.scale.setScalar(1 + J.pop * 0.35);
-    const a = J.arm; a.pivot.rotation.set(0.06 + (-2.75 - 0.06) * J.up, 0, 0.13 * (1 - J.up) - 0.15 * J.up); a.elbow.rotation.x = -0.22 * (1 - J.up) - 0.05 * J.up;
-    const o = ch.arms.find(x => x.side === -1); o.pivot.rotation.set(0.06, 0, -0.13); o.elbow.rotation.x = -0.22;
-    const happy = rev && s >= 8, sad = rev && s > 0 && s <= 3;
-    ch.root.position.y = moving ? (happy ? Math.abs(Math.sin(ph * 7)) * 0.07 : 0) + J.pop * 0.05 : 0;
-    const yaw = 0;
-    ch.root.rotation.y += (yaw - ch.root.rotation.y) * 0.08;
-    ch.headG.rotation.y = moving && sad ? Math.sin(ph * 12) * 0.28 : (moving ? Math.sin(ph * 0.7) * 0.12 : 0);
-    ch.headG.rotation.x = -0.22 + (moving ? Math.sin(ph * 1.3) * 0.04 : 0);
+    if (rev && J.shown !== s) { paddleTex(J.rec, s); J.shown = s; J.pop = 1; J.flip = 1; J.since = 0; }
+    if (!rev) { J.shown = -1; J.since = 0; }
+    // the paddle arm springs up with a little overshoot; the paddle flips round as it appears
+    const tgt = rev ? 1 : 0;
+    if (moving) { for (let n = 0, st2 = dt / 4; n < 4; n++) { J.v = (J.v || 0) + ((tgt - J.up) * 140 - (J.v || 0) * 17) * st2; J.up += J.v * st2; } } else { J.up = tgt; J.v = 0; }
+    J.pop *= moving ? Math.exp(-dt * 4) : 0; J.flip = Math.max(0, (J.flip || 0) - dt * 2.4); J.since = (J.since || 0) + dt;
+    J.lean = (J.lean || 0) + ((ant ? 1 : 0) - (J.lean || 0)) * ke;
+    J.pad.visible = J.up > 0.15; J.pad.scale.setScalar(1 + J.pop * 0.35); J.pad.rotation.y = moving ? J.flip * J.flip * Math.PI * 2 : 0;
+    const a = J.arm, o = ch.arms.find(x => x.side === -1), up = Math.max(-0.1, Math.min(1.1, J.up));
+    a.pivot.rotation.set(0.06 + (-2.75 - 0.06) * up, 0, 0.13 * (1 - up) - 0.15 * up); a.elbow.rotation.x = -0.22 * (1 - up) - 0.05 * up;
+    let opx = 0.06, opz = -0.13, oel = -0.22, hx = -0.22, hy = moving ? Math.sin(ph * 0.7) * 0.12 : 0, hz = 0, by = 0, bx = 0.16 * J.lean, ry = 0;
+    const band = !rev ? '' : s >= 9 ? 'wow' : s >= 7 ? 'good' : s >= 4 ? 'meh' : 'bad', e = J.since, k = Math.min(1, e / 0.3);
+    if (moving && ant) {
+      // waiting for the scores: lean in; each judge has their own nervous habit
+      if (i === 0) { opx = -2.05; opz = 0.35; oel = -2.05 + Math.sin(t * 9) * 0.08; hy = Math.sin(t * 1.3) * 0.2; }
+      if (i === 1) { const d = Math.sin(t * 22); opx = -1.05 + d * 0.22; oel = -0.9; a.pivot.rotation.x = -1.05 - d * 0.22; a.pivot.rotation.z = 0.15; a.elbow.rotation.x = -0.9; hx = -0.1 + Math.abs(d) * 0.06; }
+      if (i === 2) { opx = -1.4; opz = 0.45; oel = -1.25; by = Math.abs(Math.sin(t * 12)) * 0.045; hz = Math.sin(t * 6) * 0.12; }
+    } else if (moving && band === 'wow') {
+      by = Math.abs(Math.sin(ph * 7)) * 0.1; opx = -2.7 + Math.sin(ph * 10) * 0.25; opz = -0.25; oel = -0.3; hx = -0.35;
+      if (i === 2 && e < 0.9) ry = (e / 0.9) * Math.PI * 2;
+    } else if (moving && band === 'good') {
+      hx = -0.22 + (e < 1.6 ? Math.sin(e * 9) * 0.2 : 0); opx = -1.35 * k; opz = -0.13 + 0.25 * k; oel = -1.3 * k;
+    } else if (moving && band === 'meh') {
+      hz = Math.sin(e * 3.5) * 0.25; opx = -0.35 * k; opz = -0.13 - 0.55 * k; oel = -0.9 * k; bx = -0.05;
+    } else if (moving && band === 'bad') {
+      opx = 0.06 + (-2.35 - 0.06) * k; opz = -0.13 + 0.75 * k; oel = -0.22 + (-1.95 + 0.22) * k; hx = 0.25 * k; hy = e < 1.4 ? Math.sin(e * 13) * 0.3 * (1 - e / 1.4) : 0; bx = 0.12;
+    } else if (moving) {
+      // between rounds: chat to the neighbour, scribble a note
+      const c = Math.sin(ph * 0.45); hy = c > 0.6 ? (i === 0 ? -0.5 : i === 2 ? 0.5 : (Math.sin(ph * 0.2) > 0 ? 0.5 : -0.5)) * Math.min(1, (c - 0.6) * 4) : Math.sin(ph * 0.7) * 0.12;
+      if (i === 0) { opx = -0.75 + Math.sin(ph * 14) * 0.04; opz = 0.1; oel = -1.15; }
+    }
+    o.pivot.rotation.set(opx, 0, opz); o.elbow.rotation.x = oel;
+    ch.root.position.y = (moving ? by : 0) + J.pop * 0.05;
+    ch.root.rotation.y = ry;
+    ch.body.rotation.x = bx;
+    ch.headG.rotation.set(hx + (moving ? Math.sin(ph * 1.3) * 0.04 : 0), hy, hz);
     ch.body.scale.y = 1 + (moving ? Math.sin(ph * 2) * 0.012 : 0);
     // overlay
     const tag = judges.tags?.[i]; if (!tag) return;
@@ -4257,8 +4303,15 @@ function buildCrowd() {
     }
   });
 }
+const flashes = [];
 function crowdFrame(t, moving) {
   if (!aud) buildCrowd();
+  if (!flashes.length) { const tex = canvasTex(64, 64, (g, w) => { const r = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); r.addColorStop(0, '#ffffff'); r.addColorStop(0.25, '#fff6d0cc'); r.addColorStop(1, '#fff0'); g.fillStyle = r; g.fillRect(0, 0, w, w); }); for (let k = 0; k < 6; k++) { const f = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, fog: false})); f.visible = false; f.renderOrder = 10; scene.add(f); flashes.push({f, t: -1}); } }
+  const cheering = moving && performance.now() < crowdState.until && crowdState.mood === 'cheer' && judges.jf < 0.5;
+  for (const F of flashes) {
+    if (F.t < 0 && cheering && Math.random() < 0.04) { const m = aud[Math.floor(Math.random() * aud.length)]; if (m?.g.visible) { F.f.position.copy(m.g.position); F.f.position.y += 0.25; F.t = 0; F.f.visible = true; } }
+    if (F.t >= 0) { F.t += 1 / 60; const k = F.t / 0.14; F.f.scale.setScalar(0.5 + k * 0.6); F.f.material.opacity = Math.max(0, 1 - k); if (k >= 1) { F.t = -1; F.f.visible = false; } }
+  }
   const mood = performance.now() < crowdState.until ? crowdState.mood : 'idle';
   for (const m of aud) {
     m.g.visible = judges.jf < 0.5;
@@ -4267,7 +4320,7 @@ function crowdFrame(t, moving) {
     m.g.rotation.set(0, 0, 0);
     const ph = t + m.ph; let y = 0, up = 0, cw = 0, rz = 0;
     if (moving) {
-      if (mood === 'cheer') { y = Math.abs(Math.sin(ph * 7)) * 0.14; up = 1; }
+      if (mood === 'cheer') { const wv = Math.max(0, Math.sin(t * 5 - m.xn * 4)); y = 0.6 * wv * 0.24 + 0.4 * Math.abs(Math.sin(ph * 7)) * 0.14; up = 0.35 + 0.65 * wv; }
       else if (mood === 'clap') { cw = 1; y = Math.abs(Math.sin(ph * 14)) * 0.02; }
       else if (mood === 'boo') { rz = Math.sin(ph * 3) * 0.2; y = -0.05; }
       else if (mood === 'gasp') { up = 0.6; y = 0.04; }
@@ -4314,27 +4367,61 @@ function roomFrame(t, dt, moving) {
     const sing = a.talk || a.rec || (a === star && a.lit);
     a.sing += ((sing ? 1 : 0) - a.sing) * (moving ? 0.15 : 1);
     a.lean += ((a.off ? 1 : 0) - a.lean) * 0.1;
-    const ch = a.ch, root = ch.root, ph = t + a.phase;
-    root.position.set(a.x, a.y + (moving ? Math.abs(Math.sin(ph * 9)) * 0.06 * a.walk + Math.abs(Math.sin(ph * 6)) * 0.16 * a.cele : 0), a.z);
+    const ch = a.ch, root = ch.root, ph = t + a.phase, now = performance.now() / 1000;
+    const dance = vib.w * (a === lit && vib.f ? 0 : 1), droop = a === lit ? vib.f : 0;
+    // a short idle bit now and then, so nobody stands frozen: wave, look round, stretch, hop
+    const idle = moving && !walking && a.sing < 0.1 && a.cele < 0.1 && a.clap < 0.1 && !a.react && !a.lit && !a.off && dance < 0.1 && !a.rank;
+    if (!a.fid && idle && t > a.nextFid) a.fid = {k: ['wave', 'look', 'stretch', 'hop', 'look', 'wave'][Math.floor(Math.random() * 6)], t0: t, dur: 1.4 + Math.random() * 0.6, dir: Math.random() < 0.5 ? -1 : 1};
+    if (a.fid && (!idle || t - a.fid.t0 > a.fid.dur)) { a.fid = null; a.nextFid = t + 5 + Math.random() * 8; }
+    const F = a.fid, fe = F ? t - F.t0 : 0, fw = F ? Math.sin(Math.min(1, fe / F.dur) * Math.PI) : 0;
+    // pop in when a player joins (or changes costume)
+    const sp = Math.min(1, (now - (a.spawnT || 0)) / 0.65), pop = moving ? 1 + 2.2 * Math.pow(sp - 1, 3) + 1.2 * Math.pow(sp - 1, 2) : 1;
+    let addY = moving ? Math.abs(Math.sin(ph * 9)) * 0.06 * a.walk + Math.abs(Math.sin(ph * 6)) * 0.16 * a.cele + Math.abs(Math.sin(ph * 6)) * 0.05 * dance : 0;
+    if (F?.k === 'hop') addY += Math.abs(Math.sin(fe * 9)) * 0.13 * fw;
+    root.position.set(a.x, a.y + addY, a.z);
     let yaw = moving ? Math.sin(ph * 0.4) * 0.18 : 0;
     if (walking) yaw = Math.atan2(dx, dz) * 0.7;
     else if (a.rank) yaw = moving ? Math.sin(ph * 2) * 0.25 * a.cele : 0;
     else if (star && a !== star) yaw = Math.atan2(star.x - a.x, star.z - a.z) * 0.55;
     else yaw += -a.x * 0.05;
+    if (dance) yaw += Math.sin(ph * 3) * 0.35 * dance;
     root.rotation.y += (yaw - root.rotation.y) * 0.12;
-    root.scale.setScalar(ROOM_S * (1 - 0.06 * a.lean));
+    root.scale.setScalar(ROOM_S * (1 - 0.06 * a.lean) * Math.max(0.01, pop));
+    ch.headG.rotation.set(0, 0, 0); ch.body.rotation.set(0, 0, 0);
     for (const arm of ch.arms) {
       const raised = arm.side === 1 ? a.sing : 0, swing = moving ? Math.sin(ph * 9 + arm.side * 1.6) * 0.5 * a.walk : 0;
       let px = 0.06 + swing + (-1.25 - 0.06) * raised, pz = arm.side * 0.13 + (-arm.side * 0.42 - arm.side * 0.13) * raised, el = -0.22 + (-1.55 + 0.22) * raised;
+      if (moving && a.sing > 0.01) {
+        // singer: the mic hand rides the beat, the free hand opens out like a crooner
+        if (arm.side === 1) px += Math.sin(ph * 10.5) * 0.06 * a.sing;
+        else { const o = 0.5 + 0.5 * Math.sin(ph * 2.6); px += (-0.55 - 0.45 * o - px) * a.sing; pz += (arm.side * (0.35 + 0.5 * o) - pz) * a.sing; el += (-0.7 - el) * a.sing; }
+      }
       if (a.cele > 0.01) { const w = a.cele, wz = arm.side * (2.75 + (moving ? Math.sin(ph * 8 + arm.side) * 0.2 : 0)); px += (-0.15 - px) * w; pz += (wz - pz) * w; el += (-0.3 - el) * w; }
       if (a.clap > 0.01) { const w = a.clap, o = moving ? 0.5 + 0.5 * Math.sin(ph * 15) : 0.5; px += (-1.2 - px) * w; pz += (-arm.side * (0.05 + 0.32 * o) - pz) * w; el += (-0.85 - el) * w; }
+      if (dance > 0.01) { const w = dance * (1 - a.cele) * (1 - a.sing), up = moving ? 0.5 + 0.5 * Math.sin(ph * 6 + arm.side * Math.PI / 2) : 0.5; px += (-0.1 - px) * w; pz += (arm.side * (0.4 + 2.3 * up) - pz) * w; el += (-0.4 - el) * w; }
+      if (droop > 0.01) { px += (0.12 - px) * droop; pz += (arm.side * 0.04 - pz) * droop; el += (-0.05 - el) * droop; }
+      if (F && fw > 0.01) {
+        if (F.k === 'wave' && arm.side === 1) { px += (-0.25 - px) * fw; pz += (2.5 - pz) * fw; el += (-0.55 + Math.sin(fe * 14) * 0.45 - el) * fw; }
+        if (F.k === 'stretch') { px += (-0.1 - px) * fw; pz += (arm.side * 2.85 - pz) * fw; el += (-0.08 - el) * fw; }
+      }
       arm.pivot.rotation.set(px, 0, pz); arm.elbow.rotation.x = el;
       if (arm.mic) arm.mic.visible = a.sing > 0.25 && a.cele < 0.3;
     }
-    ch.body.rotation.x = 0.28 * a.lean;
-    ch.body.scale.y = 1 + (moving ? Math.sin(ph * 2) * 0.012 : 0);
-    ch.body.rotation.z = moving ? Math.sin(ph * 5.5) * 0.05 * a.sing : 0;
-    ch.headG.rotation.x = moving ? Math.sin(ph * 11) * 0.1 * a.sing : 0.2 * a.lean;
+    // legs step while walking, tuck on jumps, shuffle on the disco
+    for (const lg of ch.legs || []) {
+      const opp = lg.side > 0 ? Math.PI : 0;
+      lg.pivot.rotation.x = moving ? Math.sin(ph * 9 + opp) * 0.55 * a.walk - Math.abs(Math.sin(ph * 6)) * 0.35 * a.cele + Math.sin(ph * 6 + opp) * 0.22 * dance - (F?.k === 'hop' ? Math.abs(Math.sin(fe * 9)) * 0.3 * fw : 0) : 0;
+      lg.pivot.rotation.z = moving ? lg.side * (0.05 * a.cele + Math.max(0, Math.sin(ph * 3 + opp)) * 0.12 * dance) : 0;
+    }
+    // breathing, squash on the beat, head bob
+    const br = moving ? Math.sin(ph * 2) * 0.014 : 0, sq = moving ? 0.04 * a.sing * Math.sin(ph * 10.5) + 0.06 * a.cele * Math.cos(ph * 12) + (F?.k === 'stretch' ? 0.05 * fw : 0) : 0;
+    ch.body.scale.set(1 - sq * 0.5, 1 + br + sq, 1 - sq * 0.5);
+    ch.body.rotation.x = 0.28 * a.lean + 0.22 * droop;
+    ch.body.rotation.z = moving ? Math.sin(ph * 5.25) * 0.06 * a.sing + Math.sin(ph * 3) * 0.12 * dance : 0;
+    ch.headG.rotation.x = moving ? (Math.sin(ph * 10.5) * 0.09 + Math.sin(ph * 6.7) * 0.05) * a.sing + 0.45 * droop - (F?.k === 'stretch' ? 0.25 * fw : 0) : 0.2 * a.lean;
+    ch.headG.rotation.z = moving ? Math.sin(ph * 5.25 + 1) * 0.08 * a.sing + Math.sin(ph * 3 + 0.5) * 0.16 * dance + (F?.k === 'wave' ? 0.15 * fw : 0) : 0;
+    ch.headG.rotation.y = F?.k === 'look' ? F.dir * 0.65 * fw : 0;
+    ch.body.rotation.y = F?.k === 'look' ? F.dir * 0.18 * fw : 0;
     reactPose(a, moving);
     // name tag and badge follow the character
     if (a.el) {
@@ -4620,6 +4707,8 @@ body.inroom .board li.lead{background:linear-gradient(100deg,#fff4c4,#ffe27a);}
 .board li.lead .rk{background:#ffd23f;color:#1b1712;box-shadow:0 0 0 3px #fff4c4,0 0 14px #ffb000}
 body.inroom .board li.me{outline:3px solid #00898a;outline-offset:2px}
 .board li.gone{opacity:.55}
+.board li.bump b{color:#c4174f;animation:bump .9s ease-out}
+@keyframes bump{20%{transform:scale(1.3)}100%{transform:none}}
 /* the countdown */
 .timer{position:relative;height:34px;border-radius:12px;border:3px solid #1b1712;background:#f1e6cf;margin:4px 0 16px;box-shadow:inset 0 3px 0 #0001}
 .timer i{background:repeating-linear-gradient(-45deg,#00a3a3 0 14px,#00898a 14px 28px);border-right:3px solid #1b1712}

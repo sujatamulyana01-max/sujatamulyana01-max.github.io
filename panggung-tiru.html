@@ -911,9 +911,9 @@ const SCENES = [
   ])
 ];
 const MODES = {
-  tiru: {name: 'Tiru Suara', tag: 'Klasik', desc: 'Tiru suara yang diputar'},
-  bikin: {name: 'Bikin & Tiru', tag: 'Bergiliran', desc: 'Peragakan suara terkenal'},
-  adegan: {name: 'Adegan Bareng', tag: 'Kerja sama', desc: 'Main adegan film bareng'}
+  tiru: {name: 'Tiru Suara', tag: 'Klasik', desc: 'Tiru suara yang diputar', ic: '🎤'},
+  bikin: {name: 'Bikin & Tiru', tag: 'Bergiliran', desc: 'Peragakan suara terkenal', ic: '🎭'},
+  adegan: {name: 'Adegan Bareng', tag: 'Kerja sama', desc: 'Main adegan film bareng', ic: '🎬'}
 };
 const MAKE_T = 35, MAKE_MAX = 6;
 // famous sounds for "Bikin & Tiru": the maker performs one from memory (no original audio is included)
@@ -1356,7 +1356,7 @@ function renderCreate() { const box = $('#createset'); if (box && !S) box.innerH
 const refreshSet = () => S ? renderPanel(true) : renderCreate();
 function setUI(cfg) {
   const n = LIB.items.length, src = n ? cfg.src : 'std';
-  const modes = `<div class="modes" role="radiogroup" aria-label="Mode permainan">${Object.entries(MODES).map(([k, m]) => `<button class="mode" data-mode="${k}" role="radio" aria-checked="${cfg.mode === k}" aria-pressed="${cfg.mode === k}"><b>${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`).join('')}</div>`;
+  const modes = `<div class="modes" role="radiogroup" aria-label="Mode permainan">${Object.entries(MODES).map(([k, m]) => `<button class="mode" data-mode="${k}" role="radio" aria-checked="${cfg.mode === k}" aria-pressed="${cfg.mode === k}"><i class="mic" aria-hidden="true">${m.ic}</i><b>${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`).join('')}</div>`;
   const opts = `<div class="opts">
     <label>${cfg.mode === 'adegan' ? 'Adegan' : 'Ronde'} <select id="optnr">${[3, 5, 8, 10].map(v => `<option ${v == cfg.nr ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <label>Waktu rekam <select id="optrt">${[20, 30, 45, 60].map(v => `<option value="${v}" ${v == cfg.recTime ? 'selected' : ''}>${v} dtk</option>`).join('')}</select></label>
@@ -2377,7 +2377,7 @@ function talking(id, sec) { talkWho = id; clearTimeout(talkT); renderStage(); ta
 
 // ---------- local player: recording ----------
 const myRec = {key: '', state: 'idle', ab: null, buf: null, sent: false};
-let localDeadline = 0, stopFlag = false;
+let localDeadline = 0, stopFlag = false, timerFor = 0, timerTotal = 1;
 async function doRecord() {
   if (myRec.state === 'count' || myRec.state === 'recording') return;
   const c = audio(), making = S.phase === 'make';
@@ -2400,7 +2400,8 @@ async function doRecord() {
     const tick = () => {
       const el = (performance.now() - t0) / 1000;
       an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v;
-      const lv = $('#lvl'), pb = $('#pbar');
+      const lv = $('#lvl'), pb = $('#pbar'), rb = $('.recbtn.live');
+      if (rb) { rb.style.setProperty('--lv', Math.min(1, Math.sqrt(s / buf.length) * 4).toFixed(2)); rb.style.setProperty('--p', Math.min(1, el / maxT).toFixed(3)); }
       if (lv) lv.style.width = Math.min(100, Math.sqrt(s / buf.length) * 400) + '%';
       if (pb) pb.style.width = Math.min(100, el / maxT * 100) + '%';
       if (el >= maxT || (stopFlag && el > 0.4)) return res();
@@ -2530,7 +2531,7 @@ function renderStage() {
     el.classList.toggle('rec', cls.includes('rec'));
   });
   const rb = $('#reactbar');
-  if (rb) { if (!rb.children.length) rb.innerHTML = REACTS.map((r, i) => `<button data-react="${i}" title="${r.n}" aria-label="${r.n}">${r.e}<small>${r.n}</small></button>`).join(''); rb.hidden = !(S && ['show', 'recap', 'final', 'wheel', 'listen', 'round', 'vote'].includes(S.phase)); }
+  if (rb) { if (!rb.children.length) rb.innerHTML = REACTS.map((r, i) => `<button data-react="${i}" title="${r.n}" aria-label="${r.n}">${r.e}<small>${r.n}</small></button>`).join(''); rb.hidden = !(S && ['show', 'recap', 'final', 'wheel', 'listen', 'round', 'vote'].includes(S.phase)); document.body.classList.toggle('reacting', !rb.hidden); }
   if (S && window.Stage3D?.judges) {
     const sh = S.phase === 'show' ? S.show : null, step = sh?.step;
     const curP = sh && sh.i >= 0 ? S.players.find(p => p.id === sh.order[sh.i]) : null;
@@ -2632,13 +2633,16 @@ function renderPanel(force) {
   const key = [ph, isHost, S.round, S.mode, !!S.fInfo, S.listenStep, myRec.state, S.wheel?.seq, S.wheel?.done, S.show?.i, S.show?.step, S.show?.jn, S.vote ? [S.vote.n, !!S.vote.win, myVote.id].join(',') : '', S.vs ? S.vs.id + vidPct() + S.show?.step : '', S.fin ? [S.fin.reveal, S.fin.step, S.fin.awards.filter(a => a.shown).length, S.fin.done].join(',') : '', S.double, ['lobby', 'show', 'final', 'wheel', 'recap', 'cast'].includes(ph) ? JSON.stringify(S.players.map(p => [p.name, p.total, p.online, p.score, p.note])) : '', ph === 'lobby' ? [S.nr, S.recTime, S.audioAll, S.src, S.nlib, isHost ? libVer + libMsg : ''] : ''].join('|');
   if (!force && key === panelKey) return;
   panelKey = key;
-  const board = () => `<ol class="board">${S.players.slice().sort((a, b) => b.total - a.total).map(p => `<li><span><i class="chip" style="background:${p.look?.c?.shirt || '#ff3d7f'}"></i>${esc(p.name)}${p.id === me ? ' (kamu)' : ''}</span><span class="r">${p.score != null ? '+' + p.score : ''}</span><b>${p.total}</b>${p.note ? `<em>${esc(p.note)}</em>` : ''}</li>`).join('')}</ol>`;
+  const board = () => { const L = S.players.slice().sort((a, b) => b.total - a.total), top = L[0]?.total || 0; return `<ol class="board">${L.map((p, i) => `<li class="${i === 0 && top > 0 ? 'lead' : ''}${p.id === me ? ' me' : ''}${p.online === false ? ' gone' : ''}"><i class="rk" aria-hidden="true">${i + 1}</i><span class="nm"><i class="chip" style="background:${p.look?.c?.shirt || '#ff3d7f'}"></i>${esc(p.name)}${p.id === me ? '<small> kamu</small>' : ''}</span><span class="r">${p.score != null ? '+' + p.score : ''}</span><b>${p.total}</b>${p.note ? `<em>${esc(p.note)}</em>` : ''}</li>`).join('')}</ol>`; };
   const recUI = (st, hearLabel) => {
-    if (st === 'count') return `<div class="big" id="count">3</div><p>Bersiap…</p>`;
-    if (st === 'recording') return `<div class="big" id="count" style="font-size:40px">Rekam!</div><div class="meter"><i id="lvl"></i></div><div class="meter"><i id="pbar" style="background:var(--teal)"></i></div><button id="stoprec">Selesai</button>`;
-    if (st === 'sent') return `<p style="font-size:20px;font-weight:800">Terkirim ✓</p><div class="row"><button id="hearmine">Dengar punyaku</button><button id="savemine">Simpan rekamanku</button></div>`;
-    return `<div class="row">${hearLabel ? `<button id="hearorig">${hearLabel}</button>` : ''}<button class="go" id="dorec">${st === 'ready' ? 'Rekam ulang' : 'Rekam'}</button>${st === 'ready' ? `<button id="hearmine">Dengar punyaku</button><button id="savemine">Simpan</button><button class="go" id="sendrec">Kirim</button>` : ''}</div>`;
+    const hear = hearLabel ? `<button id="hearorig" class="cbtn"><span aria-hidden="true">▶</span>${hearLabel}</button>` : '';
+    if (st === 'count') return `<div class="console"><div class="recbtn counting" aria-live="assertive"><span class="rb-core"><b id="count">3</b></span><span class="rb-lbl">Siap…</span></div><div class="cside"><p class="chint">Tarik napas. Mulai bicara setelah hitungan habis.</p></div></div>`;
+    if (st === 'recording') return `<div class="console"><button class="recbtn live" id="stoprec" aria-label="Berhenti merekam"><span class="rb-ring" aria-hidden="true"></span><span class="rb-core"><i class="rb-stop" aria-hidden="true"></i></span><span class="rb-lbl">Selesai</span></button><div class="cside"><p class="chint">Sedang merekam. Tekan tombolnya kalau sudah selesai.</p><div class="meter" aria-hidden="true"><i id="lvl"></i></div><div class="meter thin" aria-hidden="true"><i id="pbar"></i></div></div></div>`;
+    if (st === 'sent') return `<div class="console"><div class="recbtn done"><span class="rb-core" aria-hidden="true">✓</span><span class="rb-lbl">Terkirim</span></div><div class="cside"><p class="chint">Tunggu yang lain selesai merekam.</p><button id="hearmine" class="cbtn"><span aria-hidden="true">▶</span>Dengar punyaku</button><button id="savemine" class="cbtn"><span aria-hidden="true">⤓</span>Simpan rekamanku</button></div></div>`;
+    if (st === 'ready') return `<div class="console"><button class="recbtn again" id="dorec"><span class="rb-core" aria-hidden="true">↺</span><span class="rb-lbl">Ulang</span></button><div class="cside">${hear}<button id="hearmine" class="cbtn"><span aria-hidden="true">▶</span>Dengar punyaku</button><button id="savemine" class="cbtn"><span aria-hidden="true">⤓</span>Simpan</button></div></div><button class="go sendbig" id="sendrec">Kirim rekaman</button>`;
+    return `<div class="console"><button class="recbtn" id="dorec"><span class="rb-ring" aria-hidden="true"></span><span class="rb-core" aria-hidden="true"><svg viewBox="0 0 24 24" width="44" height="44"><rect x="8" y="2.5" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><span class="rb-lbl">Rekam</span></button><div class="cside">${hear}<p class="chint">${hearLabel ? 'Dengarkan dulu, lalu tekan Rekam.' : 'Tekan Rekam saat siap.'}</p></div></div>`;
   };
+  const timerUI = () => `<div class="timer" aria-hidden="true"><i id="tbar"></i><b id="tleft"></b></div>`;
   const sc = curScene();
   const roleCard = id => { const bi = S.roles[id]; if (bi == null || !sc) return ''; if (S.vs) { const rs = (S.vroles?.[id] || []), ls = S.vs.lines.filter(l => lineOwner(l) === id); return `<div class="rolecard"><span class="small">Peranmu</span><b>${esc(rs.map(i => S.vs.roles[i]).join(' & '))}</b><p>${ls.length} dialog. Bicara saat muncul tulisan “GILIRANMU” di video.</p><p class="say">Detik ${esc(ls.map(l => fmtT(l.s)).join(', '))}</p></div>`; } const b = sc.beats[bi]; return `<div class="rolecard"><span class="small">Peranmu</span><b>${esc(b.r)}</b><p>${esc(b.act)}</p><p class="say">“${esc(b.say)}”</p></div>`; };
   const script = (cur) => `<ol class="script">${S.beats.map((bi, j) => { const b = sc.beats[bi], id = whoOf(bi); return `<li class="${j === cur ? 'on' : ''}${id === me ? ' mine' : ''}"><b>${esc(b.r)}</b><span>${esc(nameOf(id))}${id === me ? ' (kamu)' : ''}</span></li>`; }).join('')}</ol>`;
@@ -2655,7 +2659,7 @@ function renderPanel(force) {
   } else if (ph === 'skip') {
     h = `<h2>Ronde dilewati</h2><p>${esc(S.skipText)}</p>`;
   } else if (ph === 'make') {
-    const fm = S.fInfo, timer = `<div class="timer" aria-hidden="true"><i id="tbar"></i></div><p id="tleft" style="font-weight:800"></p>`;
+    const fm = S.fInfo, timer = timerUI();
     if (S.maker === me && !fm) h = `<h2>Pilih suara</h2>${timer}
       <div class="cards">${S.cards.map((c, j) => `<div class="fwrap"><button class="fcard${c.clip ? ' clip' : ''}" data-card="${j}"><span class="small">${esc(c.who)}</span><b>${c.clip && !c.famous ? esc(c.line) : '“' + esc(c.line) + '”'}</b></button>${c.clip ? `<button class="fplay" data-cardplay="${j}">Dengar asli</button>` : ''}</div>`).join('')}</div>`;
     else if (S.maker === me) h = `<h2>Peragakan suaranya!</h2><div class="rolecard"><span class="small">${esc(fm.who)}</span><b>${fm.clip && !fm.famous ? esc(fm.line) : '“' + esc(fm.line) + '”'}</b><p>${esc(fm.how)}</p>${fm.clip ? `<button class="fplay" data-cardplay="${S.cards.findIndex(c => c.line === fm.line && c.who === fm.who)}">Dengar asli</button>` : ''}</div>
@@ -2667,10 +2671,10 @@ function renderPanel(force) {
   } else if (ph === 'vwatch') {
     h = `<h2>Tonton adegan aslinya</h2>${roleCard(me) || '<p style="font-weight:800">Kamu menonton.</p>'}<p>Perhatikan kapan peranmu bicara. Setelah ini kalian mengisi suaranya.</p>`;
   } else if (S.mode === 'adegan' && S.vs && (ph === 'record' || ph === 'grace')) {
-    h = mine?.inRound ? `<h2>Isi suara peranmu</h2>${roleCard(me)}<p class="small">Tekan <b>Rekam</b>: video diputar tanpa suara. Bicaralah saat muncul tulisan <b>GILIRANMU</b>. Rekam ulang sampai pas.</p>${vidHave() ? '' : '<p class="small" style="font-weight:800">Video belum selesai diunduh…</p>'}<div class="timer" aria-hidden="true"><i id="tbar"></i></div><p id="tleft" style="font-weight:800"></p>${recUI(myRec.state, 'Tonton lagi')}
+    h = mine?.inRound ? `<h2>Isi suara peranmu</h2>${roleCard(me)}<p class="small">Tekan <b>Rekam</b>: video diputar tanpa suara. Bicaralah saat muncul tulisan <b>GILIRANMU</b>. Rekam ulang sampai pas.</p>${vidHave() ? '' : '<p class="small" style="font-weight:800">Video belum selesai diunduh…</p>'}${timerUI()}${recUI(myRec.state, 'Tonton lagi')}
       ${script(-1)}` : `<h2>Kamu menonton</h2>${script(-1)}`;
   } else if (S.mode === 'adegan' && (ph === 'record' || ph === 'grace')) {
-    h = mine?.inRound ? `<h2>Rekam peranmu</h2>${roleCard(me)}<div class="timer" aria-hidden="true"><i id="tbar"></i></div><p id="tleft" style="font-weight:800"></p>${recUI(myRec.state, 'Dengar contoh')}
+    h = mine?.inRound ? `<h2>Rekam peranmu</h2>${roleCard(me)}${timerUI()}${recUI(myRec.state, 'Dengar contoh')}
       ${script(-1)}` : `<h2>Kamu menonton</h2>${script(-1)}`;
   } else if (S.mode === 'adegan' && ph === 'show') {
     h = S.vs && S.show.step !== 'judge' ? `<h2>${S.show.step === 'dub' ? 'After: versi kalian' : 'Before: adegan aslinya'}</h2>${script(-1)}` : S.show.step === 'judge' ? `<h2>Juri menilai…</h2>${judgeDesk(S.show.tj, S.show.jn)}` : `<h2>Tayang!</h2>${script(S.show.i)}`;
@@ -2683,7 +2687,7 @@ function renderPanel(force) {
   } else if (ph === 'record' || ph === 'grace') {
     if (S.mode === 'bikin' && S.maker === me && !mine?.inRound) h = `<h2>Suaramu sedang ditiru!</h2>`;
     else if (!mine?.inRound) h = `<h2>Ikut ronde berikutnya</h2>`;
-    else h = `<h2>Rekam tiruanmu</h2><div class="timer" aria-hidden="true"><i id="tbar"></i></div><p id="tleft" style="font-weight:800"></p>${recUI(myRec.state, S.mode === 'bikin' ? 'Dengar ' + esc(nameOf(S.maker)) : 'Dengar asli')}`;
+    else h = `<h2>Rekam tiruanmu</h2>${timerUI()}${recUI(myRec.state, S.mode === 'bikin' ? 'Dengar ' + esc(nameOf(S.maker)) : 'Dengar asli')}`;
   } else if (ph === 'collect') {
     h = `<h2>Menilai…</h2>`;
   } else if (ph === 'vote') {
@@ -2709,7 +2713,7 @@ function renderPanel(force) {
     const btns = isHost ? (done ? `<div class="row"><button class="go" id="again">Main lagi</button><button id="tolobby">Kembali ke lobi</button>${saveB}</div>` : `<div class="row"><button id="finskip">Lewati</button></div>`) : (done ? `<div class="row">${saveB}</div><p>Menunggu host…</p>` : '');
     h = (S.mode === 'adegan' && done ? `<h2>${S.starSum}/${S.nr * 5} ★</h2><p style="font-weight:800">MVP: ${esc(mvp?.name || '-')}</p>` : `<h2>${done ? 'Juara!' : f?.step === 'best' ? 'Momen terbaik' : f?.step === 'awards' ? 'Penghargaan' : 'Siapa juaranya?'}</h2>`) + podium + awards + (done ? board() : '') + btns;
   }
-  P.innerHTML = h + `<p class="err" id="roommsg" ${alertBox ? '' : 'hidden'} style="margin-top:16px">${esc(alertBox)}</p>`;
+  P.innerHTML = `<div class="pwrap ph-${ph}">${h}<p class="err" id="roommsg" ${alertBox ? '' : 'hidden'} style="margin-top:16px">${esc(alertBox)}</p></div>`;
   if (ph === 'wheel') requestAnimationFrame(() => drawWheel());
 }
 
@@ -2739,8 +2743,9 @@ function applyState(s) {
 setInterval(() => {
   if (!S || !(S.phase === 'record' || S.phase === 'grace' || (S.phase === 'make' && S.maker === me))) return;
   const left = Math.max(0, localDeadline - Date.now()), bar = $('#tbar'), tl = $('#tleft');
-  if (bar) bar.style.width = (left / ((S.phase === 'make' ? MAKE_T : S.recTime) * 1000) * 100) + '%';
-  if (tl) tl.textContent = left > 0 ? `Sisa waktu: ${Math.ceil(left / 1000)} detik` : 'Waktu habis!';
+  if (timerFor !== localDeadline) { timerFor = localDeadline; timerTotal = Math.max(left, (S.phase === 'make' ? MAKE_T : S.recTime) * 1000); }
+  if (bar) { bar.style.width = (left / timerTotal * 100) + '%'; bar.parentNode.classList.toggle('low', left < 6000); }
+  if (tl) tl.textContent = left > 0 ? Math.ceil(left / 1000) + ' dtk' : 'Habis';
   if (left <= 0 && myRec.ab && !myRec.sent && myRec.state === 'ready') submitMine();
 }, 250);
 
@@ -3182,7 +3187,7 @@ $('#createp').addEventListener('change', e => setChange(e, CFG, cfgChanged));
 $('#join').addEventListener('click', joinRoom);
 $('#joincode').addEventListener('keydown', e => { if (e.key === 'Enter') joinRoom(); });
 $('#room').addEventListener('click', e => {
-  const id = e.target.id; audio();
+  const id = e.target.closest('button')?.id || e.target.id; audio();
   if (id === 'copylink') { const link = location.href.split('#')[0] + '#' + S.code; navigator.clipboard?.writeText(link).then(() => { e.target.textContent = 'Tersalin!'; }, () => { e.target.textContent = 'Salin manual dari teks di atas'; }); }
   else if (id === 'startgame' && isHost && S.players.length) { S.round = 0; S.order = []; famDeck = []; startRound(); }
   else if (id === 'hearorig') hearTarget();
@@ -4591,5 +4596,80 @@ setMode(mode);
 }
 
 </script>
+<style>
+/* ---------- polish pass: console, scoreboard, timer, type ---------- */
+body.inroom #room{padding:clamp(20px,3.2vw,36px) clamp(18px,3.4vw,40px) clamp(22px,3vw,34px)}
+.pwrap{max-width:780px;margin:0 auto}
+.pwrap.ph-lobby,.pwrap.ph-final,.pwrap.ph-wheel{max-width:none}
+body.inroom #room h2{font-size:clamp(30px,3.6vw,44px);letter-spacing:.005em;line-height:1;margin-bottom:14px;text-wrap:balance}
+body.inroom #room h2::after{width:64px;height:6px;margin-top:10px}
+body.inroom #room p{line-height:1.5}
+body.inroom #room .small{font-size:15px;color:#6b5a40}
+/* the scoreboard */
+.board{gap:10px;counter-reset:none}
+.board li{grid-template-columns:36px minmax(0,1fr) auto auto;gap:12px;padding:10px 16px 10px 10px;border-radius:16px}
+body.inroom .board li{background:#fff;border:3px solid #1b1712;box-shadow:0 4px 0 #1b1712}
+.board .rk{font:400 17px/1 var(--f-sign);font-style:normal;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#f1e6cf;color:#5c0d1d;border:2.5px solid #1b1712}
+.board .nm{font:700 19px/1.2 var(--f-ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .nm small{font:600 13px var(--f-ui);color:#8a7a5c;margin-left:4px}
+.board li b{font:400 26px/1 var(--f-sign);font-variant-numeric:tabular-nums;color:#1b1712;min-width:2.2ch;text-align:right}
+.board li span.r{font:700 14px/1 var(--f-ui);color:#1b1712;background:#ffd23f;border-radius:999px;padding:4px 9px;border:2px solid #1b1712}
+.board li span.r:empty{display:none}
+.board li em{grid-column:2/-1;margin-top:-4px;font-weight:700;font-size:14px;color:#c4174f}
+body.inroom .board li.lead{background:linear-gradient(100deg,#fff4c4,#ffe27a);}
+.board li.lead .rk{background:#ffd23f;color:#1b1712;box-shadow:0 0 0 3px #fff4c4,0 0 14px #ffb000}
+body.inroom .board li.me{outline:3px solid #00898a;outline-offset:2px}
+.board li.gone{opacity:.55}
+/* the countdown */
+.timer{position:relative;height:34px;border-radius:12px;border:3px solid #1b1712;background:#f1e6cf;margin:4px 0 16px;box-shadow:inset 0 3px 0 #0001}
+.timer i{background:repeating-linear-gradient(-45deg,#00a3a3 0 14px,#00898a 14px 28px);border-right:3px solid #1b1712}
+.timer.low i{background:repeating-linear-gradient(-45deg,#ff5c8f 0 14px,#ff3d7f 14px 28px);animation:tblink .5s steps(2) infinite}
+@keyframes tblink{50%{filter:brightness(1.25)}}
+.timer b{position:absolute;right:10px;top:50%;transform:translateY(-50%);font:400 16px/1 var(--f-sign);color:#1b1712;background:#fbf3e3;border:2px solid #1b1712;border-radius:8px;padding:3px 7px;font-variant-numeric:tabular-nums}
+.timer b:empty{display:none}
+/* the recording console: one big on-air button */
+.console{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,28px);align-items:center;margin:6px 0 6px}
+.recbtn{--lv:0;--p:0;position:relative;width:clamp(124px,18vw,150px);aspect-ratio:1;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;align-content:center;gap:2px;background:radial-gradient(circle at 35% 30%,#ff7a8a,#e0122f 58%,#9e0a1f);color:#fff;border:4px solid #1b1712;box-shadow:0 7px 0 #1b1712,0 0 0 7px #ffd23f,0 0 0 10px #1b1712;font:400 20px/1 var(--f-head);letter-spacing:.02em;text-shadow:0 2px 0 #0006;transition:transform .08s,box-shadow .08s}
+.recbtn:active:not(:disabled){transform:translateY(5px);box-shadow:0 2px 0 #1b1712,0 0 0 7px #ffd23f,0 0 0 10px #1b1712}
+.recbtn .rb-core{display:grid;place-items:center;font:400 44px/1 var(--f-sign)}
+.recbtn .rb-lbl{font:400 21px/1 var(--f-head);text-transform:none}
+.recbtn .rb-ring{position:absolute;inset:-18px;border-radius:50%;pointer-events:none;background:conic-gradient(#ffd23f calc(var(--p)*360deg),transparent 0);-webkit-mask:radial-gradient(circle,transparent 63%,#000 64% 70%,transparent 71%);mask:radial-gradient(circle,transparent 63%,#000 64% 70%,transparent 71%)}
+.recbtn:not(.live) .rb-ring{background:none}
+.recbtn.live{animation:onair 1.1s ease-in-out infinite;box-shadow:0 7px 0 #1b1712,0 0 0 7px #ffd23f,0 0 0 10px #1b1712,0 0 calc(10px + var(--lv)*46px) calc(var(--lv)*16px) #ff3d7f}
+@keyframes onair{50%{filter:brightness(1.15)}}
+.rb-stop{display:block;width:34px;height:34px;border-radius:8px;background:#fff;border:3px solid #1b1712}
+.recbtn.counting{background:radial-gradient(circle at 35% 30%,#fff6c8,#ffd23f 60%,#d9a400);color:#1b1712;text-shadow:none}
+.recbtn.counting #count{font:400 58px/1 var(--f-sign);color:#1b1712;-webkit-text-stroke:0}
+.recbtn.again{background:radial-gradient(circle at 35% 30%,#fff,#f1e6cf 60%,#d6c4a0);color:#1b1712;text-shadow:none}
+.recbtn.done{background:radial-gradient(circle at 35% 30%,#7fe8e0,#00a3a3 60%,#00696a);cursor:default}
+.cside{display:grid;gap:10px;justify-items:start;align-content:center}
+.cbtn{display:inline-flex;align-items:center;gap:10px;min-height:48px;background:#fff;font-size:16px}
+.cbtn>span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#1b1712;color:#ffd23f;font-size:12px}
+.chint{margin:0;font-weight:600;color:#5e4a2e;max-width:36ch}
+.cside .meter{width:100%;max-width:340px;margin:0;height:16px}
+.cside .meter.thin{height:10px}.cside .meter.thin i{background:#00898a}
+button.sendbig{width:100%;min-height:62px;margin-top:18px;font:400 26px/1 var(--f-head);letter-spacing:.01em;background:#ffd23f;box-shadow:0 6px 0 #1b1712}
+@media(max-width:520px){.console{grid-template-columns:1fr;justify-items:center;text-align:center}.cside{justify-items:center}.chint{text-align:center}}
+/* rolecard reads like a cue card */
+.rolecard{position:relative;background:#fff8dc;border-radius:14px;box-shadow:0 4px 0 #1b1712;padding:14px 18px 14px 22px}
+.rolecard::before{content:"";position:absolute;left:8px;top:12px;bottom:12px;width:4px;border-radius:2px;background:#ff3d7f}
+.rolecard .small{font-weight:700}
+.rolecard b{color:#5c0d1d;font-size:clamp(28px,3.4vw,36px)}
+/* create sheet mode cards */
+.mode{grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center}
+.mode .mic{grid-row:span 2;font-style:normal;font-size:30px;width:52px;height:52px;display:grid;place-items:center;border-radius:14px;background:#fff6dc;border:2.5px solid #1b1712}
+.mode[aria-pressed=true] .mic{background:#ffd23f}
+/* vote buttons */
+.vbtn .chip{width:20px;height:20px}
+/* sign on the stage */
+#sign small{font:600 clamp(14px,1.6vw,18px)/1.3 var(--f-ui);letter-spacing:.01em}
+/* reactions sit in a dock on phones so they never cover the stage */
+@media(max-width:640px){
+  body.inroom.reacting #reactbar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));transform:none;width:auto;z-index:60;background:#1b0a0ef2;border:2px solid #ffd23f;box-shadow:0 -6px 20px #0009}
+  body.inroom.reacting main{padding-bottom:96px}
+  .recbtn{width:132px}
+  .board .nm{font-size:17px}.board li b{font-size:22px}
+}
+</style>
 </body>
 </html>

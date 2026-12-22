@@ -323,6 +323,26 @@ body.inmenu .sheet{color-scheme:light}
 .tutcard section{min-height:230px}
 .tutdots{display:flex;gap:8px;justify-content:center;margin:12px 0 14px}.tutdots i{width:10px;height:10px;border-radius:50%;background:#cfc6b3}.tutdots i.on{background:#ff3d7f;width:26px;border-radius:999px}
 .tutcard .row{justify-content:center}
+#vidl{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(94%,820px);z-index:7;border:4px solid #1b1712;border-radius:16px;background:#000;box-shadow:0 10px 0 #0008,0 0 0 3px #ffd23f;overflow:hidden}
+#vidl[hidden]{display:none}
+#vidl video{display:block;width:100%;max-height:62vh;background:#000;object-fit:contain}
+#vidl .vtag{position:absolute;top:8px;left:8px;padding:4px 10px;border-radius:999px;background:#1b1712d0;color:#ffd23f;font:700 12px/1.2 var(--f-ui);letter-spacing:.06em}
+#vidl[data-mode=rec] .vtag{background:#d81b2a;color:#fff}
+#vidl .vsub{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:6px 14px;border-radius:12px;background:#1b1712e0;color:#fff6dc;font:400 clamp(15px,2.4vw,22px)/1.15 var(--f-head);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#vidl .vsub.me{background:#ff3d7f;color:#fff;box-shadow:0 0 0 3px #1b1712,0 0 24px #ff3d7f}
+#vidl .vsub.soon{background:#ffd23f;color:#1b1712}
+#vidl .vsub[hidden]{display:none}
+#vedit{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:#0b0604d9;padding:12px;overflow:auto}
+.vecard{width:min(760px,100%);max-height:calc(100vh - 24px);overflow:auto;background:#fff6dc;color:#1b1712;border:4px solid #1b1712;border-radius:20px;box-shadow:0 10px 0 #1b1712;padding:16px}
+.vehead{display:flex;justify-content:space-between;align-items:center;gap:12px}.vehead h3{font:400 26px/1.1 var(--f-head);color:#b3122e;margin:0}
+#vevid{width:100%;max-height:40vh;background:#000;border-radius:12px;border:3px solid #1b1712;margin:8px 0}
+.vetools{flex-wrap:wrap}
+.velines{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.velines li{display:grid;grid-template-columns:minmax(110px,1fr) auto;gap:6px 10px;align-items:center;padding:8px 10px;border:3px solid #1b1712;border-radius:12px;background:#fff}
+.velines li .row{grid-column:1/-1;flex-wrap:wrap;gap:6px}.velines li .row button{min-height:40px;padding:0 10px;font-size:14px}
+.verole{font:700 16px var(--f-ui);padding:6px 8px;border:2px solid #1b1712;border-radius:8px;min-width:0}
+.vet{font:700 14px var(--f-ui);font-variant-numeric:tabular-nums;color:#5e513a}
+.vinfo{flex:1 1 auto}
 .introcard.round{border-color:#ff3d7f;box-shadow:0 0 0 4px #1b1712,0 10px 0 #0006,0 0 40px #ff3d7f66}
 .introcard.final b,.introcard.champ b{font-size:clamp(28px,6vw,64px);color:#ffd23f;text-shadow:0 3px 0 #b3122e,0 0 24px #ffd23f88}
 .introcard.final,.introcard.champ{background:linear-gradient(#3a0f1a,#1b1712);border-width:4px}
@@ -1070,7 +1090,7 @@ async function addClips(files) {
   refreshSet(); if (isHost && S) pushState();
 }
 // ---------- room settings: chosen when creating the room, changeable later in the lobby ----------
-const CFG = Object.assign({mode: 'tiru', nr: 5, recTime: 30, audioAll: true, src: 'std'}, (() => { try { return JSON.parse(localStorage.getItem('pp-room')) || {}; } catch (e) { return {}; } })());
+const CFG = Object.assign({mode: 'tiru', nr: 5, recTime: 30, audioAll: true, src: 'std', vsrc: 'std'}, (() => { try { return JSON.parse(localStorage.getItem('pp-room')) || {}; } catch (e) { return {}; } })());
 if (!MODES[CFG.mode]) CFG.mode = 'tiru';
 if (![3, 5, 8, 10].includes(CFG.nr)) CFG.nr = 5;
 if (![20, 30, 45, 60].includes(CFG.recTime)) CFG.recTime = 30;
@@ -1078,6 +1098,260 @@ if (!['std', 'mine', 'mix'].includes(CFG.src)) CFG.src = 'std';
 CFG.audioAll = CFG.audioAll !== false;
 const saveCfg = () => { try { localStorage.setItem('pp-room', JSON.stringify({mode: CFG.mode, nr: CFG.nr, recTime: CFG.recTime, audioAll: CFG.audioAll, src: CFG.src})); } catch (e) {} };
 function cfgChanged() { saveCfg(); renderCreate(); }
+// ---------- "Video adeganku": the host's own video clips for Adegan Bareng, with roles marked on the timeline ----------
+const VID_MAX_MB = 40, VID_MAX_S = 90, VCHUNK = 192 * 1024;
+const VLIB = {items: []};
+let vlibMsg = '';
+function vidDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('pp-vid', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('vids', {keyPath: 'id'});
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function vidTx(mode, fn) {
+  const db = await vidDB();
+  return new Promise((res, rej) => { const tx = db.transaction('vids', mode), q = fn(tx.objectStore('vids')); tx.oncomplete = () => res(q?.result); tx.onerror = () => rej(tx.error); });
+}
+async function vlibLoad() { try { VLIB.items = (await vidTx('readonly', st => st.getAll())) || []; VLIB.items.sort((a, b) => a.added - b.added); } catch (e) { VLIB.items = []; } if (!S && screen === 'create') renderCreate(); }
+const vlibPut = it => vidTx('readwrite', st => st.put(it)).catch(() => { vlibMsg = 'Video tidak bisa disimpan permanen di browser ini (mode samaran?).'; });
+const vlibDel = id => vidTx('readwrite', st => st.delete(id)).catch(() => {});
+const vReady = () => VLIB.items.filter(it => it.lines?.length);
+const fmtT = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}.${Math.floor((t % 1) * 10)}`;
+function videoDuration(blob) {
+  return new Promise(res => {
+    const v = document.createElement('video'), u = URL.createObjectURL(blob); v.preload = 'metadata'; v.muted = true;
+    const done = d => { URL.revokeObjectURL(u); res(d); };
+    v.onloadedmetadata = () => done(isFinite(v.duration) ? v.duration : 0); v.onerror = () => done(0); v.src = u;
+    setTimeout(() => done(0), 8000);
+  });
+}
+async function addVideo(file, after) {
+  vlibMsg = '';
+  if (!file) return;
+  if (file.size > VID_MAX_MB * 1024 * 1024) { vlibMsg = `Video terlalu besar (maks ${VID_MAX_MB} MB). Potong dulu jadi lebih pendek.`; after(); return; }
+  const dur = await videoDuration(file);
+  if (!dur) { vlibMsg = 'Video ini tidak bisa diputar di browser. Coba format MP4 atau WebM.'; after(); return; }
+  if (dur > VID_MAX_S + 0.5) { vlibMsg = `Video terlalu panjang (${Math.round(dur)} dtk). Maksimal ${VID_MAX_S} detik.`; after(); return; }
+  const it = {id: 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: file.name.replace(/\.[^.]+$/, '').slice(0, 40) || 'Video', ab: await file.arrayBuffer(), type: file.type || 'video/mp4', dur: Math.round(dur * 100) / 100, lines: [], added: Date.now()};
+  VLIB.items.push(it); await vlibPut(it); after();
+  vEditOpen(it.id, after);
+}
+
+// ---------- role editor: mark who speaks when ----------
+let vEd = null;
+function vEditOpen(id, after) {
+  const it = VLIB.items.find(x => x.id === id); if (!it) return;
+  vEditClose(false);
+  const box = document.createElement('div'); box.id = 'vedit'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-labelledby', 'vedh');
+  box.innerHTML = `<div class="vecard"><div class="vehead"><h3 id="vedh">Atur peran</h3><button id="veclose" class="go">Selesai</button></div>
+    <p class="small">Putar videonya. Jeda di awal kalimat, tekan <b>+ Dialog</b>. Jeda di akhir kalimat, tekan <b>Akhir di sini</b>. Kasih nama peran yang bicara.</p>
+    <video id="vevid" playsinline controls preload="auto"></video>
+    <div class="row vetools"><button id="veadd">+ Dialog di ${'<span id="vecur">0:00.0</span>'}</button><button id="veback">−1 dtk</button><button id="vefwd">+1 dtk</button></div>
+    <datalist id="veroles"></datalist><ol class="velines" id="velines"></ol><p class="small" id="vemsg" role="status"></p></div>`;
+  document.body.append(box);
+  const v = box.querySelector('#vevid'); v.src = URL.createObjectURL(new Blob([it.ab], {type: it.type}));
+  vEd = {it, v, after, stopAt: 0};
+  v.addEventListener('timeupdate', () => { const c = box.querySelector('#vecur'); if (c) c.textContent = fmtT(v.currentTime); if (vEd?.stopAt && v.currentTime >= vEd.stopAt) { v.pause(); vEd.stopAt = 0; } });
+  vEditRender();
+  box.addEventListener('click', vEditClick); box.addEventListener('change', vEditChange);
+  box.querySelector('#veclose').focus();
+}
+function vEditRender() {
+  if (!vEd) return;
+  const {it} = vEd, roles = [...new Set(it.lines.map(l => l.r))];
+  $('#veroles').innerHTML = roles.map(r => `<option value="${esc(r)}">`).join('');
+  $('#velines').innerHTML = it.lines.length ? it.lines.map((l, i) => `<li><input class="verole" data-i="${i}" value="${esc(l.r)}" list="veroles" maxlength="24" aria-label="Nama peran dialog ${i + 1}">
+    <span class="vet">${fmtT(l.s)} – ${fmtT(l.e)}</span>
+    <span class="row"><button data-vs="${i}" title="Jadikan posisi video sekarang sebagai awal">Awal di sini</button><button data-ve="${i}" title="Jadikan posisi video sekarang sebagai akhir">Akhir di sini</button><button data-vp="${i}" aria-label="Putar dialog ${i + 1}">▶</button><button data-vx="${i}" aria-label="Hapus dialog ${i + 1}">✕</button></span></li>`).join('') : '<li class="small">Belum ada dialog. Putar videonya lalu tekan + Dialog.</li>';
+  const rs = roles.length; $('#vemsg').textContent = it.lines.length ? `${it.lines.length} dialog · ${rs} peran${rs > 8 ? ' (lebih dari 8 peran: pemain akan merangkap)' : ''}` : '';
+}
+function vEditSave() { if (!vEd) return; vEd.it.lines.sort((a, b) => a.s - b.s); vlibPut(vEd.it); }
+function vEditClick(e) {
+  if (!vEd) return;
+  const {it, v} = vEd, t = Math.round(v.currentTime * 10) / 10, b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'veclose') { vEditClose(true); return; }
+  if (b.id === 'veback' || b.id === 'vefwd') { v.currentTime = Math.max(0, Math.min(it.dur, v.currentTime + (b.id === 'veback' ? -1 : 1))); return; }
+  if (b.id === 'veadd') {
+    const last = it.lines[it.lines.length - 1], roles = [...new Set(it.lines.map(l => l.r))];
+    const r = roles.length < 2 ? `Peran ${roles.length + 1}` : roles.find(x => x !== last?.r) || roles[0];
+    it.lines.push({r, s: t, e: Math.min(it.dur, Math.round((t + 2) * 10) / 10)}); vEditSave(); vEditRender();
+    $('#velines li:last-child .verole')?.focus(); return;
+  }
+  const i = +(b.dataset.vs ?? b.dataset.ve ?? b.dataset.vp ?? b.dataset.vx); const l = it.lines[i]; if (!l) return;
+  if (b.dataset.vs != null) { l.s = Math.min(t, l.e - 0.3); }
+  else if (b.dataset.ve != null) { l.e = Math.max(t, l.s + 0.3); }
+  else if (b.dataset.vp != null) { v.currentTime = l.s; vEd.stopAt = l.e; v.play(); return; }
+  else if (b.dataset.vx != null) it.lines.splice(i, 1);
+  l.s = Math.max(0, Math.round(l.s * 10) / 10); l.e = Math.min(it.dur, Math.round(l.e * 10) / 10);
+  vEditSave(); vEditRender();
+}
+function vEditChange(e) {
+  if (!vEd || !e.target.classList.contains('verole')) return;
+  const l = vEd.it.lines[+e.target.dataset.i]; if (!l) return;
+  l.r = e.target.value.trim().slice(0, 24) || l.r; vEditSave(); vEditRender();
+}
+function vEditClose(save) {
+  const box = $('#vedit'); if (!box) return;
+  if (save) vEditSave();
+  const v = box.querySelector('video'); if (v) { v.pause(); URL.revokeObjectURL(v.src); }
+  box.remove(); const after = vEd?.after; vEd = null; after?.();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && vEd) vEditClose(true); });
+
+// ---------- the video on the stage: before (original sound) and after (your voices) ----------
+const VID = {id: null, url: null, parts: {}, n: {}, got: {}, type: {}, startP: null, raf: 0};
+function vidLayer() {
+  const st = $('.stage'); if (!st) return null;
+  let L = $('#vidl');
+  if (!L) { L = document.createElement('div'); L.id = 'vidl'; L.hidden = true; L.innerHTML = '<video playsinline preload="auto"></video><div class="vtag"></div><div class="vsub"></div>'; }
+  if (L.parentNode !== st) st.append(L);
+  return L;
+}
+function vidUse(id, url) { if (VID.id === id && VID.url) return; if (VID.url && VID.url !== url) URL.revokeObjectURL(VID.url); VID.id = id; VID.url = url; const L = vidLayer(); if (L) L.querySelector('video').src = url; }
+const vidHave = () => !!(S?.vs && VID.id === S.vs.id && VID.url);
+function lineOwner(l) { const ri = S.vs.roles.indexOf(l.r); return S.vwho?.[ri]; }
+// plays from the start; resolves with the performance.now() of the first frame
+function vidStart(mode, audible = true) {
+  const L = vidLayer(); if (!L || !vidHave()) return Promise.resolve(null);
+  const v = L.querySelector('video'); if (v.src !== VID.url) v.src = VID.url;
+  L.hidden = false; L.dataset.mode = mode; L.querySelector('.vtag').textContent = mode === 'orig' ? 'BEFORE · suara asli' : mode === 'dub' ? 'AFTER · versi kalian' : mode === 'rec' ? '● REKAM · isi suara peranmu' : mode === 'mine' ? 'Versimu' : 'Tonton lagi';
+  v.muted = !(audible && (mode === 'orig' || mode === 'look')); v.pause(); v.currentTime = 0;
+  cancelAnimationFrame(VID.raf);
+  const sub = L.querySelector('.vsub');
+  const tick = () => {
+    const t = v.currentTime, cur = S?.vs?.lines.find(l => t >= l.s - 0.05 && t <= l.e + 0.2), next = S?.vs?.lines.find(l => l.s > t && l.s - t < 1.3);
+    let txt = '', cls = '';
+    if (cur) { const who = lineOwner(cur); txt = mode === 'orig' || mode === 'look' ? cur.r : `${cur.r} · ${who === me ? 'GILIRANMU!' : nameOf(who)}`; cls = who === me && mode !== 'orig' ? 'me' : ''; if (mode === 'dub') talkingOnce(who, cur); }
+    else if (next && mode === 'rec' && lineOwner(next) === me) { txt = `Siap-siap… ${Math.ceil(next.s - t)}`; cls = 'soon'; }
+    sub.textContent = txt; sub.className = 'vsub ' + cls; sub.hidden = !txt;
+    if (!v.paused && !v.ended) VID.raf = requestAnimationFrame(tick);
+  };
+  VID.startP = new Promise(res => {
+    const on = () => { v.removeEventListener('playing', on); res(performance.now()); tick(); };
+    v.addEventListener('playing', on);
+    v.play().catch(() => { v.muted = true; v.play().catch(() => res(null)); });
+    setTimeout(() => res(null), 4000);
+  });
+  return VID.startP;
+}
+const talked = new Set();
+function talkingOnce(id, l) { const k = id + ':' + l.s; if (talked.has(k)) return; talked.add(k); talking(id, l.e - l.s); }
+function vidStop(hide = true) { const L = $('#vidl'); if (!L) return; const v = L.querySelector('video'); v.pause(); cancelAnimationFrame(VID.raf); if (hide) L.hidden = true; }
+document.addEventListener('ended', e => { if (e.target.closest?.('#vidl')) { cancelAnimationFrame(VID.raf); const L = $('#vidl'); if (L) L.hidden = true; } }, true);
+// mix the dubbed voices onto the muted video: each recording only sounds during its own lines
+async function vidDub(parts, single) {
+  const c = audio(); talked.clear();
+  const bufs = await Promise.all(parts.map(p => p.id === me && myRec.buf ? myRec.buf : clipFor(p.id)));
+  const t1 = await vidStart(single ? 'mine' : 'dub'); if (!t1) return;
+  const t0 = c.currentTime - (performance.now() - t1) / 1000 + 0.04;
+  parts.forEach((p, k) => {
+    const buf = bufs[k]; if (!buf) return;
+    const src = c.createBufferSource(), g = c.createGain(); src.buffer = buf; g.gain.value = 0;
+    for (const [s, e] of p.lines) { g.gain.setValueAtTime(0, Math.max(c.currentTime, t0 + s - 0.15)); g.gain.linearRampToValueAtTime(1, Math.max(c.currentTime, t0 + s)); g.gain.setValueAtTime(1, t0 + e + 0.2); g.gain.linearRampToValueAtTime(0, t0 + e + 0.45); }
+    src.connect(g); g.connect(out);
+    const when = t0 - p.off; if (when >= c.currentTime) src.start(when); else src.start(c.currentTime, c.currentTime - when);
+    musicDuck(S.vs.dur + 1);
+  });
+}
+// host side: send the file in pieces so phones can show progress
+function sendVid(c, it) {
+  const n = Math.ceil(it.ab.byteLength / VCHUNK);
+  for (let i = 0; i < n; i++) c.send({t: 'vchunk', id: it.id, i, n, type: it.type, ab: it.ab.slice(i * VCHUNK, (i + 1) * VCHUNK)});
+}
+function vidChunk(m) {
+  if (!m || typeof m.id !== 'string' || !(m.n > 0) || m.n > 400 || !(m.i >= 0 && m.i < m.n)) return;
+  if (VID.got[m.id]) return;
+  const P = VID.parts[m.id] ||= new Array(m.n); P[m.i] = toAB(m.ab); VID.n[m.id] = m.n; VID.type[m.id] = String(m.type || 'video/mp4').slice(0, 40);
+  const have = P.filter(Boolean).length;
+  if (have === m.n) { VID.got[m.id] = true; vidUse(m.id, URL.createObjectURL(new Blob(P, {type: VID.type[m.id]}))); delete VID.parts[m.id]; sendHost({t: 'vgot', id: m.id}); renderPanel(true); }
+  else if (have % 8 === 0) renderPanel(true);
+}
+const vidPct = () => { if (!S?.vs) return 100; if (vidHave()) return 100; const P = VID.parts[S.vs.id]; return P ? Math.floor(P.filter(Boolean).length / P.length * 100) : 0; };
+// a scene object for a video, shaped like the built-in ones so the screens can share code
+let vsMemo = null;
+function vScene() {
+  if (vsMemo?.src === S.vs) return vsMemo.sc;
+  const sc = {name: S.vs.name, from: 'video sendiri', bed: null, intro: 'Tonton adegannya, lalu isi suaranya.', beats: S.vs.roles.map(r => { const ls = S.vs.lines.filter(l => l.r === r); return {r, act: `${ls.length} dialog. Bicara saat namamu muncul di video.`, say: ls.map(l => fmtT(l.s)).join(', '), gp: null}; })};
+  vsMemo = {src: S.vs, sc}; return sc;
+}
+const curScene = () => S.vs ? vScene() : SCENES[S.scene];
+const whoOf = bi => S.vwho ? S.vwho[bi] : Object.keys(S.roles).find(k => S.roles[k] === bi);
+const myRoles = () => S.vs ? (S.vroles?.[me] || []).map(i => S.vs.roles[i]) : [];
+function sceneDeck() {
+  const std = [...SCENES.keys()], mine = vReady().map(it => 'v:' + it.id);
+  if (S.vsrc === 'mine' && mine.length) return shuffle(mine);
+  if (S.vsrc === 'mix' && mine.length) return shuffle([...std, ...mine]);
+  return shuffle(std);
+}
+let vidItem = null, vidOrig = null;
+async function startVideoScene(it) {
+  vidItem = it; vidOrig = null; talked.clear();
+  const roles = [...new Set(it.lines.map(l => l.r))];
+  S.vs = {id: it.id, name: it.name, roles, lines: it.lines.map(l => ({r: l.r, s: l.s, e: l.e})), dur: it.dur};
+  const cast = shuffle(S.players.filter(p => p.online));
+  S.roles = {}; S.vwho = {}; S.vroles = {};
+  roles.forEach((r, i) => { const p = cast[i % cast.length]; S.vwho[i] = p.id; (S.vroles[p.id] ||= []).push(i); if (S.roles[p.id] == null) S.roles[p.id] = i; });
+  S.beats = roles.map((r, i) => i); S.scene = -1;
+  for (const p of S.players) p.inRound = p.online && S.roles[p.id] != null;
+  S.vgot = {[me]: true}; S.phase = 'cast'; pushState();
+  cueAll({what: 'clap'});
+  vidUse(it.id, URL.createObjectURL(new Blob([it.ab], {type: it.type})));
+  for (const c of conns.values()) if (c.open) sendVid(c, it);
+  decode(it.ab.slice(0)).then(b => { vidOrig = b; }).catch(() => { vidOrig = null; });
+  const r = S.round, t0 = Date.now();
+  while (S.phase === 'cast' && S.round === r && (Date.now() - t0 < 8000 || (Date.now() - t0 < 90000 && S.players.some(p => p.online && !S.vgot[p.id])))) await sleep(400);
+  if (S.phase !== 'cast' || S.round !== r) return;
+  S.phase = 'vwatch'; pushState();
+  await intro('orig', 'Before', 'Adegan aslinya');
+  cueAll({what: 'vplay', mode: 'orig'});
+  await sleep(it.dur * 1000 + 900);
+  if (S.phase === 'vwatch' && S.round === r) beginRecord();
+}
+function vidScore(pid) {
+  const clip = clips[pid], buf = clip?.buf; if (!buf) return null;
+  const m = mono(buf), sr = buf.sampleRate, off = clip.off || 0, mine = S.vs.lines.filter(l => lineOwner(l) === pid);
+  const om = vidOrig ? mono(vidOrig) : null, osr = vidOrig?.sampleRate;
+  let tot = 0, n = 0, spoke = 0;
+  for (const l of mine) {
+    n++;
+    const a = Math.max(0, Math.floor((l.s + off - 0.1) * sr)), b = Math.min(m.length, Math.ceil((l.e + off + 0.4) * sr));
+    if (b - a < sr * 0.25) continue;
+    const u = analyze(m.subarray(a, b), sr);
+    const tgt = om ? makeTarget(analyze(om.subarray(Math.floor(l.s * osr), Math.ceil(l.e * osr)), osr)) : null;
+    if (tgt) { const r = score(u, tgt); if (!r.silent) { spoke++; tot += r.total; } }
+    else { const E = u.energy, on = E.filter(v => v > 0.004).length; if (on > 20) { spoke++; tot += 60; } }
+  }
+  return spoke ? {silent: false, total: Math.round(tot / n)} : {silent: true};
+}
+async function runVideoScene() {
+  const r0 = S.round, parts = [];
+  for (const id of Object.keys(S.vroles || {})) {
+    const clip = clips[id]; if (!clip?.buf) continue;
+    R[id] = vidScore(id);
+    parts.push({id, off: clip.off || 0, lines: S.vs.lines.filter(l => lineOwner(l) === id).map(l => [l.s, l.e])});
+  }
+  if (S.audioAll) for (const p of parts) for (const c of conns.values()) if (c.open && c.peer !== p.id) c.send({t: 'clip', id: p.id, ab: clips[p.id].ab});
+  const tl = Object.keys(S.vroles || {}).map(id => ({id, fill: !(clips[id]?.buf && R[id] && !R[id].silent)}));
+  S.phase = 'show'; S.show = {order: tl.map(x => x.id), i: -1, step: 'orig', tl}; S.lastV = {parts}; pushState();
+  await intro('orig', 'Before', 'Adegan aslinya');
+  cueAll({what: 'vplay', mode: 'orig'}); await sleep(S.vs.dur * 1000 + 800);
+  if (S.round !== r0 || S.phase !== 'show') return;
+  S.show.step = 'dub'; pushState();
+  await intro('best', 'After', 'Versi kalian!');
+  cueAll({what: 'vdub', parts}); await sleep(S.vs.dur * 1000 + 1200);
+  if (S.round !== r0 || S.phase !== 'show') return;
+  let sum = 0;
+  for (const x of tl) {
+    const p = S.players.find(q => q.id === x.id); if (!p) continue;
+    const raw = x.fill ? 0 : sceneScore(R[x.id]); p.score = raw * (S.double ? 2 : 1);
+    if (!x.fill) keepBest(p, raw, clips[x.id]);
+    p.note = !clips[x.id] ? 'Tidak merekam' : x.fill ? 'Tidak terdengar' : (S.vroles[x.id]?.length > 1 ? `${S.vroles[x.id].length} peran` : '');
+    p.total += p.score; sum += p.score;
+  }
+  return sceneJudge(tl, sum);
+}
+
 function renderCreate() { const box = $('#createset'); if (box && !S) box.innerHTML = setUI(CFG); }
 const refreshSet = () => S ? renderPanel(true) : renderCreate();
 function setUI(cfg) {
@@ -1087,7 +1361,14 @@ function setUI(cfg) {
     <label>${cfg.mode === 'adegan' ? 'Adegan' : 'Ronde'} <select id="optnr">${[3, 5, 8, 10].map(v => `<option ${v == cfg.nr ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
     <label>Waktu rekam <select id="optrt">${[20, 30, 45, 60].map(v => `<option value="${v}" ${v == cfg.recTime ? 'selected' : ''}>${v} dtk</option>`).join('')}</select></label>
     <label>Suara di <select id="optaa"><option value="1" ${cfg.audioAll ? 'selected' : ''}>Semua HP</option><option value="0" ${cfg.audioAll ? '' : 'selected'}>HP host saja</option></select></label></div>`;
-  const lib = cfg.mode === 'adegan' ? '' : `<div class="libbox"><h3 class="seth">Klip suaraku (${n})</h3>
+  const vn = VLIB.items.length, vr = vReady().length, vsrc = vr ? (cfg.vsrc || 'std') : 'std';
+  const vbox = `<div class="libbox"><h3 class="seth">Video adeganku (${vn})</h3>
+      <p class="small">Pakai video milikmu sendiri (maks ${VID_MAX_S} dtk, ${VID_MAX_MB} MB) lalu tandai siapa bicara kapan. <b>Before</b>: diputar dengan suara asli. <b>After</b>: diputar tanpa suara, diisi suara kalian.</p>
+      <div class="row"><label class="filebtn">Tambah video<input type="file" id="vidfile" accept="video/*,.mp4,.webm,.mov"></label>
+      <label class="srcsel">Pakai <select id="optvsrc"><option value="std" ${vsrc === 'std' ? 'selected' : ''}>Adegan bawaan</option><option value="mine" ${vsrc === 'mine' ? 'selected' : ''} ${vr ? '' : 'disabled'}>Video saja</option><option value="mix" ${vsrc === 'mix' ? 'selected' : ''} ${vr ? '' : 'disabled'}>Campur</option></select></label></div>
+      ${vlibMsg ? `<p class="small" role="status" style="font-weight:800;margin-top:10px">${esc(vlibMsg)}</p>` : ''}
+      ${vn ? `<ul class="lib">${VLIB.items.map(it => `<li><input class="vname" data-id="${it.id}" value="${esc(it.name)}" maxlength="40" aria-label="Nama video"><span class="small vinfo">${Math.round(it.dur)} dtk · ${it.lines.length ? `${it.lines.length} dialog, ${new Set(it.lines.map(l => l.r)).size} peran` : 'belum ada peran'}</span><button data-vedit="${it.id}">Atur peran</button><button data-vdel="${it.id}" aria-label="Hapus video ${esc(it.name)}">✕</button></li>`).join('')}</ul>` : ''}</div>`;
+  const lib = cfg.mode === 'adegan' ? vbox : `<div class="libbox"><h3 class="seth">Klip suaraku (${n})</h3>
       <div class="row"><label class="filebtn">Tambah klip<input type="file" id="libfile" accept="audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.ogg" multiple></label>
       <label class="srcsel">Pakai <select id="optsrc"><option value="std" ${src === 'std' ? 'selected' : ''}>Bawaan</option><option value="mine" ${src === 'mine' ? 'selected' : ''} ${n ? '' : 'disabled'}>Klipku</option><option value="mix" ${src === 'mix' ? 'selected' : ''} ${n ? '' : 'disabled'}>Campur</option></select></label></div>
       ${libMsg ? `<p class="small" role="status" style="font-weight:800;margin-top:10px">${esc(libMsg)}</p>` : ''}
@@ -1097,6 +1378,8 @@ function setUI(cfg) {
 function setClick(e, cfg, after) {
   const m = e.target.closest('[data-mode]');
   if (m) { cfg.mode = m.dataset.mode; after(); return true; }
+  if (e.target.dataset.vedit) { vEditOpen(e.target.dataset.vedit, after); return true; }
+  if (e.target.dataset.vdel) { const did = e.target.dataset.vdel; VLIB.items = VLIB.items.filter(x => x.id !== did); vlibDel(did); vlibMsg = ''; if (!vReady().length) cfg.vsrc = 'std'; after(); return true; }
   if (e.target.dataset.libplay) { libBufOf(e.target.dataset.libplay).then(b => { if (b) playBuf(b, 1, CLIP_MAX + 0.5); }); return true; }
   if (e.target.dataset.libdel) {
     const did = e.target.dataset.libdel; LIB.items = LIB.items.filter(x => x.id !== did); delete libBuf[did]; libDel(did); libVer++; libMsg = '';
@@ -1109,7 +1392,10 @@ function setChange(e, cfg, after) {
   if (t.id === 'libfile') { const fs = [...t.files]; t.value = ''; addClips(fs).then(() => { cfg.nlib = LIB.items.length; after(); }); return true; }
   if (t.classList.contains('libname')) { const it = LIB.items.find(x => x.id === t.dataset.id); if (it) { it.name = t.value.trim().slice(0, 40) || it.name; if (!(it.card >= 0)) it.card = famousMatch(it.name); libPut(it); libVer++; after(); } return true; }
   if (t.classList.contains('libcard')) { const it = LIB.items.find(x => x.id === t.dataset.id); if (it) { it.card = +t.value; libPut(it); libVer++; after(); } return true; }
-  if (t.id === 'optsrc') cfg.src = t.value;
+  if (t.id === 'vidfile') { const f = t.files[0]; t.value = ''; addVideo(f, after); return true; }
+  if (t.classList.contains('vname')) { const it = VLIB.items.find(x => x.id === t.dataset.id); if (it) { it.name = t.value.trim().slice(0, 40) || it.name; vlibPut(it); } return true; }
+  if (t.id === 'optvsrc') cfg.vsrc = t.value;
+  else if (t.id === 'optsrc') cfg.src = t.value;
   else if (t.id === 'optnr') cfg.nr = +t.value;
   else if (t.id === 'optrt') cfg.recTime = +t.value;
   else if (t.id === 'optaa') cfg.audioAll = t.value === '1';
@@ -1398,7 +1684,7 @@ async function createRoom() {
   isHost = true; peer = newPeer(PREFIX + code);
   peer.on('open', () => {
     me = 'host';
-    S = {code, phase: 'lobby', mode: CFG.mode, round: 0, nr: CFG.nr, recTime: CFG.recTime, audioAll: CFG.audioAll, prompt: -1, order: [], players: [], show: null, wheel: null, deadline: 0, maker: null, mdur: 0, cards: [], fInfo: null, src: LIB.items.length ? CFG.src : 'std', clipName: '', cdur: 0, nlib: LIB.items.length, scene: -1, roles: {}, beats: [], team: null, starSum: 0, lastTl: null, skipText: ''};
+    S = {code, phase: 'lobby', mode: CFG.mode, round: 0, nr: CFG.nr, recTime: CFG.recTime, audioAll: CFG.audioAll, prompt: -1, order: [], players: [], show: null, wheel: null, deadline: 0, maker: null, mdur: 0, cards: [], fInfo: null, src: LIB.items.length ? CFG.src : 'std', clipName: '', cdur: 0, nlib: LIB.items.length, scene: -1, roles: {}, beats: [], team: null, starSum: 0, lastTl: null, skipText: '', vsrc: vReady().length ? CFG.vsrc : 'std', vs: null};
     mySkin = skinFrom3D(); addPlayer(me, name, mySkin, myLook()); enterRoom(); pushState();
     myHead().then(d => { if (d) { heads[me] = d; renderStage(); } });
   });
@@ -1487,6 +1773,7 @@ async function joinRoom() {
 const clipAB = {};
 function clientHandle(m) {
   if (m.t === 'state') { if (!S) enterRoom(); applyState(m.s); }
+  else if (m.t === 'vchunk') vidChunk(m);
   else if (m.t === 'clip') { clipAB[m.id] = m.ab; clipBufs[m.id] = decode(m.ab).catch(() => null); }
   else if (m.t === 'cue') { visualCue(m); if (S?.audioAll) runCue(m); }
   else if (m.t === 'ping') {}
@@ -1539,6 +1826,7 @@ function hostHandle(id, m) {
     else if (S.players.length >= 8) { conns.get(id)?.send({t: 'cue', what: 'full'}); return; }
     else addPlayer(id, m.name, m.skin, m.look);
     for (const [hid, d] of Object.entries(heads)) if (hid !== id) conns.get(id)?.send({t: 'head', id: hid, data: d});
+    if (S.vs && vidItem && conns.get(id)) sendVid(conns.get(id), vidItem);
     pushState();
   } else if (m.t === 'vote' && p && S.phase === 'vote' && votes && !S.vote?.win && S.vote.cands.includes(m.for) && m.for !== id) {
     votes[id] = m.for; S.vote.n = Object.keys(votes).length; pushState();
@@ -1555,12 +1843,14 @@ function hostHandle(id, m) {
     showReaction(m.e, id, to);
   } else if (m.t === 'pick' && p) {
     if (S.phase === 'make' && p.id === S.maker && !S.fInfo && S.cards[m.i]) { S.fInfo = S.cards[m.i]; pickedKey = cardKeys[m.i]; pushState(); }
-  } else if (m.t === 'submit' && p) receiveSubmit(p, m.ab);
+  } else if (m.t === 'submit' && p) receiveSubmit(p, m.ab, m.off);
+  else if (m.t === 'vgot' && p && S.vs && m.id === S.vs.id) { (S.vgot ||= {})[id] = true; }
 }
-function receiveSubmit(p, ab) {
+function receiveSubmit(p, ab, off) {
   if (S.phase === 'make') { if (p.id === S.maker && S.fInfo && !clips.__maker) makerSubmit(p, toAB(ab)); return; }
   if (!(S.phase === 'record' || S.phase === 'grace') || !p.inRound || clips[p.id]) return;
-  ab = toAB(ab); clips[p.id] = {ab}; p.st = 'done';
+  ab = toAB(ab); clips[p.id] = {ab, off: Number.isFinite(off) ? Math.max(-2, Math.min(3, off)) : 0}; p.st = 'done';
+  if (S.vs) { pending[p.id] = decode(ab).then(b => { clips[p.id].buf = b; }).catch(() => {}); pushState(); checkAllDone(); return; }
   const target = S.mode === 'bikin' ? makerTarget : S.mode === 'adegan' ? targetContour(guideFor(p.id)) : S.prompt >= 0 ? targetContour(PROMPTS[S.prompt]) : origTarget;
   pending[p.id] = (async () => {
     try { const buf = await decode(ab); clips[p.id].buf = buf; R[p.id] = score(analyze(mono(buf), buf.sampleRate), target); }
@@ -1614,10 +1904,11 @@ async function loadOrig(id) {
   } catch (e) { return false; }
 }
 function beginRecord() {
-  S.phase = 'record'; S.deadline = Date.now() + S.recTime * 1000;
+  const rt = S.mode === 'adegan' && S.vs ? Math.max(S.recTime, Math.ceil(S.vs.dur * 2.5 + 25)) : S.recTime;
+  S.phase = 'record'; S.deadline = Date.now() + rt * 1000;
   pushState();
   cueAll({what: 'intro', k: 'go', top: S.mode === 'adegan' ? 'Peranmu menunggu' : 'Waktunya', text: 'Tiru sekarang!'});
-  hostTimer = setTimeout(async () => { if (S.phase !== 'record') return; S.phase = 'grace'; pushState(); await sleep(3000); finishRecord(); }, S.recTime * 1000);
+  hostTimer = setTimeout(async () => { if (S.phase !== 'record') return; S.phase = 'grace'; pushState(); await sleep(3000); finishRecord(); }, rt * 1000);
 }
 // mode "Bikin & Tiru": one player makes the sound, the rest copy it
 let makerTarget = null, makerSeq = 0, famDeck = [], cardKeys = [], pickedKey = null;
@@ -1691,10 +1982,13 @@ function skipRound(text) {
   setTimeout(() => { if (S.phase === 'skip' && S.round === r) hostNext(); }, 4500);
 }
 // mode "Adegan Bareng": everyone plays one role in the same scene
-function guideFor(id) { const sc = SCENES[S.scene], bi = S.roles[id]; return sc && bi != null ? sc.beats[bi].gp : null; }
+function guideFor(id) { const sc = curScene(), bi = S.roles[id]; return sc && bi != null ? sc.beats[bi].gp : null; }
 async function startScene() {
-  if (S.round === 0 || !S.order.length) S.order = shuffle([...SCENES.keys()]);
-  S.scene = S.order[S.round % S.order.length];
+  if (S.round === 0 || !S.order.length) S.order = sceneDeck();
+  const key = S.order[S.round % S.order.length];
+  S.vs = null; S.vwho = null; S.vroles = null; S.lastV = null; vidItem = null;
+  if (typeof key === 'string') { const it = VLIB.items.find(x => 'v:' + x.id === key && x.lines?.length); if (it) return startVideoScene(it); }
+  S.scene = typeof key === 'number' ? key : 0;
   const sc = SCENES[S.scene], cast = shuffle(S.players.filter(p => p.online));
   const n = Math.min(8, cast.length);
   S.beats = sc.beats.map((b, i) => i).filter(i => sc.beats[i].k <= n);
@@ -1708,6 +2002,7 @@ async function startScene() {
 }
 function sceneScore(r) { return r && !r.silent ? Math.round(40 + 0.6 * r.total) : 0; }
 async function runScene() {
+  if (S.vs) return runVideoScene();
   const sc = SCENES[S.scene], who = {};
   for (const [id, bi] of Object.entries(S.roles)) who[bi] = id;
   const tl = []; let t = 0.6, prev = 0;
@@ -1740,6 +2035,9 @@ async function runScene() {
     p.note = !clips[x.id] ? 'Diganti pemeran pengganti' : x.fill ? 'Tidak terdengar' : '';
     p.total += p.score; sum += p.score;
   }
+  return sceneJudge(tl, sum);
+}
+async function sceneJudge(tl, sum) {
   const raw = Math.round(sum / Math.max(1, tl.length)), tj = teamJudges(raw);
   S.show.i = -1; S.show.step = 'judge'; S.show.tj = tj; S.show.jn = 0; pushState();
   cueAll({what: 'drumroll', sec: 1.3}); await sleep(1500);
@@ -2095,7 +2393,9 @@ async function doRecord() {
   const src = c.createMediaStreamSource(stream), an = c.createAnalyser(); an.fftSize = 1024; src.connect(an);
   const buf = new Float32Array(an.fftSize);
   rec.start(); stopFlag = false;
-  const maxT = Math.min(making ? MAKE_MAX : targetDur() + 2.5, Math.max(1, (localDeadline - Date.now()) / 1000)), t0 = performance.now();
+  const tRec = performance.now(), vmode = S.mode === 'adegan' && S.vs && vidHave();
+  if (vmode) { const tp = await vidStart('rec', false); myRec.off = tp ? (tp - tRec) / 1000 : 0.15; } else myRec.off = 0;
+  const maxT = Math.min(making ? MAKE_MAX : vmode ? S.vs.dur + 0.6 - myRec.off : targetDur() + 2.5, Math.max(1, (localDeadline - Date.now()) / 1000)), t0 = performance.now();
   await new Promise(res => {
     const tick = () => {
       const el = (performance.now() - t0) / 1000;
@@ -2109,6 +2409,7 @@ async function doRecord() {
     tick();
   });
   rec.stop(); await done; src.disconnect(); $('.stage')?.classList.remove('recon'); myRec.mime = rec.mimeType;
+  if (vmode) vidStop();
   const blob = new Blob(chunks, {type: rec.mimeType});
   myRec.ab = await blob.arrayBuffer();
   try { myRec.buf = await decode(myRec.ab); } catch (e) { myRec.buf = null; }
@@ -2127,6 +2428,7 @@ function curPrompt() {
 }
 function hearTarget() {
   if (S.mode === 'bikin') { clipFor('__maker').then(b => { if (b) playBuf(b, 1, MAKE_MAX + 0.5); }); }
+  else if (S.mode === 'adegan' && S.vs) vidStart('look');
   else if (S.mode === 'adegan') { const g = guideFor(me); if (g) playPrompt(g); }
   else if (curPrompt().clip) clipFor('__orig').then(b => { if (b) playBuf(b, 1, CLIP_MAX + 0.5); });
   else playPrompt(PROMPTS[S.prompt]);
@@ -2134,7 +2436,7 @@ function hearTarget() {
 function submitMine() {
   if (!myRec.ab || myRec.sent) return;
   myRec.sent = true; myRec.state = 'sent';
-  sendHost({t: 'submit', ab: myRec.ab});
+  sendHost({t: 'submit', ab: myRec.ab, off: myRec.off || 0});
   renderPanel(true);
 }
 
@@ -2190,6 +2492,7 @@ ${HATS[k.h][1]}</g></svg>`;
 let spotOn = null;
 const actors = new Map();
 function renderStage() {
+  if (!S?.vs || !['vwatch', 'record', 'grace', 'collect', 'show', 'recap'].includes(S?.phase)) { const L = $('#vidl'); if (L && !L.hidden) vidStop(); }
   const cast = $('#cast'), list = S ? S.players : [{id: '__me', name: $('#myname').value.trim() || 'Kamu', skin: mySkin, total: null, online: true}];
   cast.classList.toggle('solo', !S);
   for (const [id, el] of actors) if (!list.find(p => p.id === id)) { el.remove(); actors.delete(id); }
@@ -2209,13 +2512,13 @@ function renderStage() {
     if (!S) {}
     else if (S.mode === 'bikin' && p.id === S.maker && ['make', 'listen', 'record', 'grace', 'collect'].includes(S.phase)) {
       txt = S.phase === 'make' ? (p.st === 'rec' ? 'merekam' : p.st === 'done' ? 'siap' : 'pembuat') : 'pembuat'; cls += S.phase === 'make' && p.st === 'rec' ? ' rec' : ' done';
-    } else if (S.mode === 'adegan' && S.phase === 'cast' && S.roles[p.id] != null) txt = SCENES[S.scene].beats[S.roles[p.id]].r;
+    } else if (S.mode === 'adegan' && S.phase === 'cast' && S.roles[p.id] != null) txt = S.vs ? (S.vroles?.[p.id] || []).map(i => S.vs.roles[i]).join(' & ') : SCENES[S.scene].beats[S.roles[p.id]].r;
     else if (S.phase === 'record' || S.phase === 'grace' || S.phase === 'collect') {
       if (!p.inRound) txt = 'nonton';
       else if (p.st === 'done') { txt = 'siap'; cls += ' done'; }
       else if (p.st === 'rec') { txt = 'merekam'; cls += ' rec'; }
       else txt = '…';
-    } else if (S.mode === 'adegan' && S.phase === 'show' && S.roles[p.id] != null) txt = SCENES[S.scene].beats[S.roles[p.id]].r;
+    } else if (S.mode === 'adegan' && S.phase === 'show' && S.roles[p.id] != null) txt = S.vs ? (S.vroles?.[p.id] || []).map(i => S.vs.roles[i]).join(' & ') : SCENES[S.scene].beats[S.roles[p.id]].r;
     else if ((S.phase === 'show' || S.phase === 'wheel' || S.phase === 'recap') && p.score != null) { txt = p.score; cls += ' sc'; }
     bd.textContent = txt; bd.className = cls;
     const showId = focusId();
@@ -2269,7 +2572,7 @@ function renderSign() {
     sg.innerHTML = {menu: 'Panggung Tiru<small>Tiru suaranya, pamerkan di panggung</small>', join: 'Gabung ke pesta<small>Masukkan kode dari host</small>', skins: 'Gaya kamu keren!<small>Pilih warna bulu dan aksesori</small>', settings: 'Cek suara<small>Pastikan mic dan speaker siap</small>'}[screen] || '';
     return;
   }
-  const ph = S.phase, sc = SCENES[S.scene];
+  const ph = S.phase, sc = curScene();
   const fm = S.fInfo;
   const pr = S.mode === 'bikin' ? {name: fm ? (fm.clip && !fm.famous ? fm.line : `${fm.who}: “${fm.line}”`) : '', hint: 'tiru versi ' + nameOf(S.maker)} : curPrompt();
   const P = id => S.players.find(p => p.id === id);
@@ -2278,6 +2581,9 @@ function renderSign() {
   else if (ph === 'skip') h = `Ronde dilewati<small>${esc(S.skipText)}</small>`;
   else if (ph === 'make') h = S.maker === me ? (fm ? `Peragakan: ${esc(fm.who)}<small>“${esc(fm.line)}”</small>` : `Giliranmu!`) : `${esc(nameOf(S.maker))} ${fm ? 'berlatih' : 'memilih'}…`;
   else if (S.mode === 'adegan' && ph === 'cast') h = `${esc(sc.name)}<small>${esc(sc.from)}</small>`;
+  else if (ph === 'vwatch') h = `Before<small>Tonton adegan aslinya: ${esc(sc?.name || '')}</small>`;
+  else if (S.mode === 'adegan' && S.vs && (ph === 'record' || ph === 'grace')) h = myRoles().length ? `Isi suara: ${esc(myRoles().join(' & '))}<small>${esc(sc.name)}</small>` : `Yang lain sedang dubbing…<small>${esc(sc.name)}</small>`;
+  else if (S.mode === 'adegan' && S.vs && ph === 'show') h = S.show.step === 'judge' ? `Juri menilai…<small>${esc(sc.name)}</small>` : S.show.step === 'dub' ? `After<small>Versi kalian: ${esc(sc.name)}</small>` : `Before<small>Adegan aslinya: ${esc(sc.name)}</small>`;
   else if (S.mode === 'adegan' && (ph === 'record' || ph === 'grace')) { const g = guideFor(me); h = g ? `${esc(g.name)}<small>“${esc(g.hint)}”</small>` : `Merekam…`; }
   else if (S.mode === 'adegan' && ph === 'show') {
     const x = S.show.i >= 0 ? S.show.tl[S.show.i] : null, b = x && sc.beats[x.bi];
@@ -2323,7 +2629,7 @@ let panelKey = '', setOpen = false;
 function renderPanel(force) {
   if (!S) return;
   const P = $('#room'), ph = S.phase, mine = S.players.find(p => p.id === me);
-  const key = [ph, isHost, S.round, S.mode, !!S.fInfo, S.listenStep, myRec.state, S.wheel?.seq, S.wheel?.done, S.show?.i, S.show?.step, S.show?.jn, S.vote ? [S.vote.n, !!S.vote.win, myVote.id].join(',') : '', S.fin ? [S.fin.reveal, S.fin.step, S.fin.awards.filter(a => a.shown).length, S.fin.done].join(',') : '', S.double, ['lobby', 'show', 'final', 'wheel', 'recap', 'cast'].includes(ph) ? JSON.stringify(S.players.map(p => [p.name, p.total, p.online, p.score, p.note])) : '', ph === 'lobby' ? [S.nr, S.recTime, S.audioAll, S.src, S.nlib, isHost ? libVer + libMsg : ''] : ''].join('|');
+  const key = [ph, isHost, S.round, S.mode, !!S.fInfo, S.listenStep, myRec.state, S.wheel?.seq, S.wheel?.done, S.show?.i, S.show?.step, S.show?.jn, S.vote ? [S.vote.n, !!S.vote.win, myVote.id].join(',') : '', S.vs ? S.vs.id + vidPct() + S.show?.step : '', S.fin ? [S.fin.reveal, S.fin.step, S.fin.awards.filter(a => a.shown).length, S.fin.done].join(',') : '', S.double, ['lobby', 'show', 'final', 'wheel', 'recap', 'cast'].includes(ph) ? JSON.stringify(S.players.map(p => [p.name, p.total, p.online, p.score, p.note])) : '', ph === 'lobby' ? [S.nr, S.recTime, S.audioAll, S.src, S.nlib, isHost ? libVer + libMsg : ''] : ''].join('|');
   if (!force && key === panelKey) return;
   panelKey = key;
   const board = () => `<ol class="board">${S.players.slice().sort((a, b) => b.total - a.total).map(p => `<li><span><i class="chip" style="background:${p.look?.c?.shirt || '#ff3d7f'}"></i>${esc(p.name)}${p.id === me ? ' (kamu)' : ''}</span><span class="r">${p.score != null ? '+' + p.score : ''}</span><b>${p.total}</b>${p.note ? `<em>${esc(p.note)}</em>` : ''}</li>`).join('')}</ol>`;
@@ -2333,10 +2639,10 @@ function renderPanel(force) {
     if (st === 'sent') return `<p style="font-size:20px;font-weight:800">Terkirim ✓</p><div class="row"><button id="hearmine">Dengar punyaku</button><button id="savemine">Simpan rekamanku</button></div>`;
     return `<div class="row">${hearLabel ? `<button id="hearorig">${hearLabel}</button>` : ''}<button class="go" id="dorec">${st === 'ready' ? 'Rekam ulang' : 'Rekam'}</button>${st === 'ready' ? `<button id="hearmine">Dengar punyaku</button><button id="savemine">Simpan</button><button class="go" id="sendrec">Kirim</button>` : ''}</div>`;
   };
-  const sc = SCENES[S.scene];
-  const roleCard = id => { const bi = S.roles[id]; if (bi == null || !sc) return ''; const b = sc.beats[bi]; return `<div class="rolecard"><span class="small">Peranmu</span><b>${esc(b.r)}</b><p>${esc(b.act)}</p><p class="say">“${esc(b.say)}”</p></div>`; };
-  const script = (cur) => `<ol class="script">${S.beats.map((bi, j) => { const b = sc.beats[bi], id = Object.keys(S.roles).find(k => S.roles[k] === bi); return `<li class="${j === cur ? 'on' : ''}${id === me ? ' mine' : ''}"><b>${esc(b.r)}</b><span>${esc(nameOf(id))}${id === me ? ' (kamu)' : ''}</span></li>`; }).join('')}</ol>`;
-  const summary = () => `<div class="sumchips"><span class="hot">${esc(MODES[S.mode].name)}</span><span>${S.nr} ${S.mode === 'adegan' ? 'adegan' : 'ronde'}</span><span>${S.recTime} dtk</span>${S.audioAll ? '' : '<span>Suara di HP host</span>'}${S.mode !== 'adegan' && S.src !== 'std' && S.nlib ? '<span>Klip host</span>' : ''}</div>`;
+  const sc = curScene();
+  const roleCard = id => { const bi = S.roles[id]; if (bi == null || !sc) return ''; if (S.vs) { const rs = (S.vroles?.[id] || []), ls = S.vs.lines.filter(l => lineOwner(l) === id); return `<div class="rolecard"><span class="small">Peranmu</span><b>${esc(rs.map(i => S.vs.roles[i]).join(' & '))}</b><p>${ls.length} dialog. Bicara saat muncul tulisan “GILIRANMU” di video.</p><p class="say">Detik ${esc(ls.map(l => fmtT(l.s)).join(', '))}</p></div>`; } const b = sc.beats[bi]; return `<div class="rolecard"><span class="small">Peranmu</span><b>${esc(b.r)}</b><p>${esc(b.act)}</p><p class="say">“${esc(b.say)}”</p></div>`; };
+  const script = (cur) => `<ol class="script">${S.beats.map((bi, j) => { const b = sc.beats[bi], id = whoOf(bi); return `<li class="${j === cur ? 'on' : ''}${id === me ? ' mine' : ''}"><b>${esc(b.r)}</b><span>${esc(nameOf(id))}${id === me ? ' (kamu)' : ''}</span></li>`; }).join('')}</ol>`;
+  const summary = () => `<div class="sumchips"><span class="hot">${esc(MODES[S.mode].name)}</span><span>${S.nr} ${S.mode === 'adegan' ? 'adegan' : 'ronde'}</span><span>${S.recTime} dtk</span>${S.audioAll ? '' : '<span>Suara di HP host</span>'}${S.mode !== 'adegan' && S.src !== 'std' && S.nlib ? '<span>Klip host</span>' : ''}${S.mode === 'adegan' && S.vsrc && S.vsrc !== 'std' ? '<span>Video host</span>' : ''}</div>`;
   let h = '';
   if (ph === 'lobby') {
     const link = location.href.split('#')[0] + '#' + S.code;
@@ -2356,14 +2662,20 @@ function renderPanel(force) {
       ${timer}${recUI(myRec.state, '')}`;
     else h = `<h2>${esc(nameOf(S.maker))} ${fm ? 'sedang berlatih…' : 'sedang memilih…'}</h2>`;
   } else if (ph === 'cast') {
-    h = `<h2>${esc(sc.name)}</h2>${roleCard(me) || '<p style="font-weight:800">Kamu menonton.</p>'}${script(-1)}`;
+    const pct = vidPct();
+    h = `<h2>${esc(sc.name)}</h2>${roleCard(me) || '<p style="font-weight:800">Kamu menonton.</p>'}${S.vs ? `<p class="small" style="font-weight:800">${pct >= 100 ? 'Video siap ✓' : `Mengunduh video… ${pct}%`}</p><div class="meter"><i style="width:${pct}%;background:var(--teal)"></i></div>` : ''}${script(-1)}`;
+  } else if (ph === 'vwatch') {
+    h = `<h2>Tonton adegan aslinya</h2>${roleCard(me) || '<p style="font-weight:800">Kamu menonton.</p>'}<p>Perhatikan kapan peranmu bicara. Setelah ini kalian mengisi suaranya.</p>`;
+  } else if (S.mode === 'adegan' && S.vs && (ph === 'record' || ph === 'grace')) {
+    h = mine?.inRound ? `<h2>Isi suara peranmu</h2>${roleCard(me)}<p class="small">Tekan <b>Rekam</b>: video diputar tanpa suara. Bicaralah saat muncul tulisan <b>GILIRANMU</b>. Rekam ulang sampai pas.</p>${vidHave() ? '' : '<p class="small" style="font-weight:800">Video belum selesai diunduh…</p>'}<div class="timer" aria-hidden="true"><i id="tbar"></i></div><p id="tleft" style="font-weight:800"></p>${recUI(myRec.state, 'Tonton lagi')}
+      ${script(-1)}` : `<h2>Kamu menonton</h2>${script(-1)}`;
   } else if (S.mode === 'adegan' && (ph === 'record' || ph === 'grace')) {
     h = mine?.inRound ? `<h2>Rekam peranmu</h2>${roleCard(me)}<div class="timer" aria-hidden="true"><i id="tbar"></i></div><p id="tleft" style="font-weight:800"></p>${recUI(myRec.state, 'Dengar contoh')}
       ${script(-1)}` : `<h2>Kamu menonton</h2>${script(-1)}`;
   } else if (S.mode === 'adegan' && ph === 'show') {
-    h = S.show.step === 'judge' ? `<h2>Juri menilai…</h2>${judgeDesk(S.show.tj, S.show.jn)}` : `<h2>Tayang!</h2>${script(S.show.i)}`;
+    h = S.vs && S.show.step !== 'judge' ? `<h2>${S.show.step === 'dub' ? 'After: versi kalian' : 'Before: adegan aslinya'}</h2>${script(-1)}` : S.show.step === 'judge' ? `<h2>Juri menilai…</h2>${judgeDesk(S.show.tj, S.show.jn)}` : `<h2>Tayang!</h2>${script(S.show.i)}`;
   } else if (ph === 'recap') {
-    const list = S.beats.map(bi => { const id = Object.keys(S.roles).find(k => S.roles[k] === bi), p = S.players.find(q => q.id === id); return `<li><span>${esc(sc.beats[bi].r)} · ${esc(p?.name || '?')}${id === me ? ' (kamu)' : ''}</span><span class="r"></span><b>${p?.score ?? 0}</b>${p?.note ? `<em>${esc(p.note)}</em>` : ''}</li>`; }).join('');
+    const list = S.beats.map(bi => { const id = whoOf(bi), p = S.players.find(q => q.id === id); return `<li><span>${esc(sc.beats[bi].r)} · ${esc(p?.name || '?')}${id === me ? ' (kamu)' : ''}</span><span class="r"></span><b>${p?.score ?? 0}</b>${p?.note ? `<em>${esc(p.note)}</em>` : ''}</li>`; }).join('');
     h = `<h2>${starTxt(S.team.stars)} · ${S.team.pct}</h2>${judgeDesk(S.team.tj, 3)}<ol class="board">${list}</ol>
       <div class="row"><button id="replay">Tonton ulang</button>${isHost ? `<button class="go" id="nextround">${S.round + 1 < S.nr ? 'Adegan berikutnya' : 'Lihat hasil akhir'}</button>` : ''}</div>`;
   } else if (ph === 'listen') {
@@ -2580,6 +2892,8 @@ function confetti(n = 140) {
 }
 // effects every device shows, whatever plays the sound
 function visualCue(m) {
+  if (m.what === 'vplay') { vidStart(m.mode, isHost || S.audioAll); return; }
+  if (m.what === 'vdub') { if (isHost || S.audioAll) vidDub(m.parts); else vidStart('dub', false); return; }
   if (m.what === 'crowd') window.Stage3D?.crowd?.(m.kind, m.kind === 'boo' ? 2.2 : 2.8);
   else if (m.what === 'confetti') confetti();
   else if (m.what === 'intro') introCard(m);
@@ -2875,9 +3189,11 @@ $('#room').addEventListener('click', e => {
   else if (e.target.closest('[data-card]') && S.phase === 'make' && S.maker === me) { e.target.closest('.cards').querySelectorAll('button').forEach(b => b.disabled = true); sendHost({t: 'pick', i: +e.target.closest('[data-card]').dataset.card}); }
   else if (e.target.closest('[data-cardplay]')) clipFor('__card' + e.target.closest('[data-cardplay]').dataset.cardplay).then(b => { if (b) playBuf(b, 1, CLIP_MAX + 0.5); });
   else if (isHost && S.phase === 'lobby' && e.target.closest('.roomset') && setClick(e, S, roomCfgChanged)) {}
+  else if (id === 'replay' && S.lastV && S.vs) vidDub(S.lastV.parts);
   else if (id === 'replay' && S.lastTl) playTimeline(S.lastTl.tl, S.lastTl.total);
   else if (id === 'dorec') doRecord();
   else if (id === 'stoprec') stopFlag = true;
+  else if (id === 'hearmine' && myRec.buf && S?.vs && vidHave()) vidDub([{id: me, off: myRec.off || 0, lines: S.vs.lines.filter(l => lineOwner(l) === me).map(l => [l.s, l.e])}], true);
   else if (id === 'hearmine' && myRec.buf) playBuf(myRec.buf);
   else if (id === 'sendrec') submitMine();
   else if (id === 'spin' && isHost) { e.target.disabled = true; hostSpin(); }
@@ -2894,7 +3210,7 @@ function roomCfgChanged() { Object.assign(CFG, {mode: S.mode, nr: S.nr, recTime:
 window.addEventListener('resize', () => { if (S) { renderStage(); drawWheel(); } });
 window.addEventListener('beforeunload', e => { if (isHost && S && S.phase !== 'lobby') { e.preventDefault(); e.returnValue = ''; } });
 renderStage();
-libLoad();
+libLoad(); vlibLoad();
 }
 </script>
 <script type="module">

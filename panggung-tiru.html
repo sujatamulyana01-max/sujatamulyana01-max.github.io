@@ -372,6 +372,12 @@ body.inmenu .sheet{color-scheme:light}
 .introcard.orig{border-color:#2fd1c4;box-shadow:0 0 0 4px #1b1712,0 10px 0 #0006,0 0 40px #2fd1c466}.introcard.orig b{text-shadow:0 3px 0 #00898a}
 .stage.introfx::after{content:'';position:absolute;inset:0;width:auto!important;height:auto!important;z-index:8;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#0009 75%);animation:introdim 1.5s ease-out both}
 @keyframes introdim{0%,100%{opacity:0}20%,80%{opacity:1}}
+.resume{grid-column:1/-1;display:grid;justify-items:start;gap:2px;padding:12px 18px;border-radius:12px;background:#2fd1c4;color:#1b1712;border:3px solid #1b1712;box-shadow:0 4px 0 #0008;text-align:left}.resume[hidden]{display:none}.resume b{font:400 21px/1.1 var(--f-ui);font-weight:700}.resume small{font-size:15px;font-weight:700}
+#pracbox{display:grid;gap:14px}.prname{display:grid;gap:2px}.prname b{font-size:24px;line-height:1.15}.prname span{font-size:17px;color:#6b5a40;font-weight:700}
+.prres{display:grid;gap:12px}.prtot{display:flex;align-items:baseline;gap:12px}.prtot b{font-size:56px;line-height:1;font-variant-numeric:tabular-nums}.prtot span{font-weight:800}.prtip{font-weight:800}
+.prplot{margin:0;background:#1b1712;border-radius:14px;padding:10px 12px}.prplot svg{display:block;width:100%;height:auto}.prplot path{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.prplot path.t{stroke:#ffd23f}.prplot path.u{stroke:#2fd1c4;stroke-width:3.5}.prplot figcaption{display:flex;gap:16px;color:#fff6dc;font-size:14px;font-weight:700;margin-top:6px}.prplot figcaption span::before{content:"";display:inline-block;width:18px;height:5px;border-radius:3px;margin-right:6px;vertical-align:middle;background:#ffd23f}.prplot figcaption .u::before{background:#2fd1c4}
+@media(max-width:900px){#rejoin{top:64px!important}#menu .howto{grid-column:auto}body.inmenu #pracp{height:74vh;height:74dvh}#pracp .console{grid-template-columns:auto minmax(0,1fr);justify-items:start;gap:16px}#pracp .recbtn{width:112px}#pracp .cside{justify-items:stretch;width:100%}#pracp h2{font-size:24px}#pracp .prtot b{font-size:46px}}
+#rejoin{width:max-content;max-width:min(92vw,420px);text-align:center}#rejoin button{margin-top:8px;min-height:44px}#rejoin button[hidden]{display:none}
 #rejoin{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:200;display:grid;gap:2px;justify-items:center;padding:10px 18px;border-radius:14px;background:#1b1712;color:#fff6dc;border:3px solid #ffd23f;box-shadow:0 6px 0 #0006;font-family:var(--f-ui)}#rejoin b{font:400 18px/1.1 var(--f-head);color:#ffd23f}#rejoin small{font-size:12px;opacity:.85}#rejoin[hidden]{display:none}
 #reactbar button small{font:600 9px/1 var(--f-ui);color:#ffd23f;letter-spacing:.02em;white-space:nowrap}
 .fxtxt{position:absolute;z-index:8;font:400 clamp(18px,2.4vw,26px)/1 var(--f-sign);color:#fff6dc;-webkit-text-stroke:1.5px #1b1712;text-shadow:0 3px 0 #1b1712,0 0 14px #ff3d7f99;white-space:nowrap;pointer-events:none}
@@ -490,10 +496,12 @@ input[type=range]{width:100%;accent-color:var(--pink);padding:0;border:0;backgro
 
   <section id="menu">
     <label class="plate"><span>Nama</span><input id="myname" maxlength="16" autocomplete="nickname" placeholder="mis. Sujata"></label>
+    <button class="resume" id="resume" type="button" hidden><b></b><small></small></button>
     <button class="ticket gold" id="create" data-go="create"><span class="tk-main"><b>Buat Ruangan</b></span><span class="tk-stub">No.<br>01</span></button>
     <button class="ticket" data-go="join"><span class="tk-main"><b>Gabung Ruangan</b></span><span class="tk-stub">No.<br>02</span></button>
     <button class="ticket" data-go="skins"><span class="tk-main"><b>Kostum</b></span><span class="tk-stub">No.<br>03</span></button>
     <button class="ticket" data-go="settings"><span class="tk-main"><b>Pengaturan</b></span><span class="tk-stub">No.<br>04</span></button>
+    <button class="howto" data-go="practice" type="button">Latihan sendiri</button>
     <button class="howto" id="howto" type="button">Cara main</button>
     <p class="err" id="homeerr" hidden></p>
   </section>
@@ -502,7 +510,7 @@ input[type=range]{width:100%;accent-color:var(--pink);padding:0;border:0;backgro
       <div class="tutslides">
         <section><div class="tutart">👂</div><h3 id="tuth">1. Dengarkan</h3><p>Satu suara diputar untuk semua: sirene, kambing, sampai tokoh terkenal. Dengarkan baik-baik.</p></section>
         <section hidden><div class="tutart">🎤</div><h3>2. Tiru</h3><p>Tekan <b>Rekam</b>, tunggu hitungan 3-2-1, lalu tiru semirip mungkin. Boleh rekam ulang sebelum dikirim.</p></section>
-        <section hidden><div class="tutart">🏆</div><h3>3. Tampil &amp; menang</h3><p>Rekaman diputar satu per satu. Juri menilai nada dan irama, penonton memilih yang paling lucu. Lempar tomat atau sawer lewat tombol emote!</p></section>
+        <section hidden><div class="tutart">🏆</div><h3>3. Tampil &amp; menang</h3><p>Rekaman diputar satu per satu. Juri menilai nada, irama, dan kemiripan suara, penonton memilih yang paling lucu. Lempar tomat atau sawer lewat tombol emote!</p></section>
       </div>
       <div class="tutdots"><i class="on"></i><i></i><i></i></div>
       <div class="row"><button id="tutskip" type="button">Lewati</button><button class="go" id="tutnext" type="button">Lanjut</button></div>
@@ -524,6 +532,12 @@ input[type=range]{width:100%;accent-color:var(--pink);padding:0;border:0;backgro
     <label class="field">Nama<input id="joinname" maxlength="16" autocomplete="nickname" placeholder="mis. Dede"></label>
     <div class="row"><input id="joincode" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="ABCD" aria-label="Kode ruangan" class="codein"><button class="go" id="join" style="min-height:60px;font-size:19px">Gabung</button></div>
     <p class="err" id="joinerr" hidden style="margin-top:16px"></p>
+  </section>
+
+  <section class="sheet" id="pracp" hidden>
+    <div class="sheet-top"><button class="back" data-go="menu">&larr; Kembali</button><span class="stamp">Tanpa penonton</span></div>
+    <h2>Latihan</h2>
+    <div id="pracbox"></div>
   </section>
 
   <section class="sheet" id="skinp" hidden>
@@ -613,7 +627,33 @@ const PROMPTS = [
   P('Burung hantu', 'Hu… huuu', [[.3,0,0,.8,'u'],[.2,0,0,0],[.7,0,-2,.8,'u']]),
   P('Sapi', 'Mooooo', [[1.2,-5,-8,1,'o']]),
   P('Penyanyi opera', 'La-la-laaaa!', [[.22,0,0,1,'a'],[.22,4,4,1,'a'],[.22,7,7,1,'a'],[1,12,12,1,'a','v']]),
-  P('Motor mogok', 'Brem-brem… pfft', [[.25,-6,-3,1,'e'],[.08,0,0,0],[.25,-6,-3,1,'e'],[.3,0,0,0],[.3,-3,-12,.6,'u','d']])
+  P('Motor mogok', 'Brem-brem… pfft', [[.25,-6,-3,1,'e'],[.08,0,0,0],[.25,-6,-3,1,'e'],[.3,0,0,0],[.3,-3,-12,.6,'u','d']]),
+  P('Bebek', 'Kwek, kwek, kwek!', [[.16,3,-1,1,'e'],[.1,0,0,0],[.16,3,-1,1,'e'],[.1,0,0,0],[.22,4,-2,1,'e']]),
+  P('Anjing kecil', 'Guk! guk-guk!', [[.14,6,0,1,'u'],[.22,0,0,0],[.12,6,0,1,'u'],[.07,0,0,0],[.16,7,-1,1,'u']]),
+  P('Tokek', 'To-kek… to-kek…', [[.18,2,2,1,'o'],[.05,0,0,0],[.3,-3,-4,1,'e'],[.3,0,0,0],[.18,2,2,1,'o'],[.05,0,0,0],[.35,-3,-5,1,'e']]),
+  P('Nyamuk lewat', 'Nguiiiiing…', [[.5,10,12,.5,'i'],[.4,12,9,1,'i'],[.5,9,6,.5,'i']]),
+  P('Kuda meringkik', 'Hiii-hihihihi', [[.35,6,12,1,'i','v'],[.14,11,10,1,'i'],[.05,0,0,0],[.14,9,8,1,'i'],[.05,0,0,0],[.14,7,6,1,'i'],[.05,0,0,0],[.25,5,1,.8,'i']]),
+  P('Monyet', 'Uu-uu-aa-AA!', [[.16,0,2,.8,'u'],[.08,0,0,0],[.16,1,3,.8,'u'],[.08,0,0,0],[.18,5,8,1,'a'],[.07,0,0,0],[.3,8,11,1,'a']]),
+  P('Anak ayam', 'Piyik, piyik, piyik', [[.12,9,13,1,'i'],[.12,0,0,0],[.12,9,13,1,'i'],[.12,0,0,0],[.16,9,14,1,'i']]),
+  P('Gajah', 'Ngooo-WIIIT!', [[.35,-4,2,.8,'o'],[.6,8,12,1,'i','v'],[.25,12,5,.8,'e']]),
+  P('Tukang sayur', 'Yuuur… sa-yuuur!', [[.6,4,2,1,'u'],[.25,0,0,0],[.2,2,2,1,'a'],[.75,7,3,1,'u']]),
+  P('Tukang sate', 'Teee… sateee!', [[.7,5,3,1,'e'],[.2,0,0,0],[.18,2,2,1,'a'],[.8,5,-1,1,'e','v']]),
+  P('Tukang roti', 'Ro-ti… ro-tiii', [[.22,0,0,1,'o'],[.3,5,5,1,'i'],[.2,0,0,0],[.22,0,0,1,'o'],[.7,7,5,1,'i']]),
+  P('Kenek angkot', 'Yak, tarik, maaang!', [[.2,5,5,1,'a'],[.1,0,0,0],[.15,3,3,1,'a'],[.2,5,5,1,'i'],[.08,0,0,0],[.7,7,2,1,'a']]),
+  P('Pengumuman stasiun', 'Ting, nong, ning, nong', [[.35,7,7,1,'i','d'],[.35,4,4,1,'o','d'],[.35,5,5,1,'i','d'],[.6,0,0,1,'o','d']]),
+  P('Kembang api', 'Siuuuut… DUAR!', [[.8,-2,12,.6,'i'],[.15,0,0,0],[.4,0,-8,1,'a','d']]),
+  P('Bom kartun jatuh', 'Fiuuuuuu… bum', [[1.1,14,-2,.8,'u'],[.1,0,0,0],[.35,-9,-12,1,'o','d']]),
+  P('Pegas', 'Boi-oi-oing!', [[.18,-4,5,1,'o'],[.16,5,-2,1,'i'],[.16,-2,5,.9,'o'],[.4,5,-3,.8,'i']]),
+  P('Laser mainan', 'Piu! piu! piu!', [[.2,12,0,1,'i'],[.1,0,0,0],[.2,12,0,1,'i'],[.1,0,0,0],[.25,12,-2,1,'u']]),
+  P('UFO mendarat', 'Wiu-wiu-wiu-wuuu', [[.22,5,10,.9,'i'],[.22,10,5,.9,'u'],[.22,4,8,.9,'i'],[.22,8,3,.9,'u'],[.5,2,-5,.8,'u']]),
+  P('Kentongan kampung', 'Tong, tong, tong-tong', [[.18,0,0,1,'o','d'],[.22,0,0,0],[.18,0,0,1,'o','d'],[.22,0,0,0],[.16,5,5,1,'o','d'],[.04,0,0,0],[.25,5,5,1,'o','d']]),
+  P('Menang level', 'Ta-ta-ta-TAAA!', [[.14,0,0,1,'a'],[.04,0,0,0],[.14,4,4,1,'a'],[.04,0,0,0],[.14,7,7,1,'a'],[.04,0,0,0],[.55,12,12,1,'a','v']]),
+  P('Kalah main', 'Wa-wa-waaaw', [[.25,5,5,1,'a'],[.25,3,3,1,'a'],[.9,1,-5,1,'a','v']]),
+  P('Ditanya mantan', 'Haaah?!', [[.55,-2,9,1,'a']]),
+  P('Ngantuk berat', 'Hoaaaahm…', [[.6,0,6,.8,'o'],[.7,6,-4,1,'a'],[.25,-4,-6,.5,'u']]),
+  P('Kepedesan', 'Hah! huh! hah!', [[.2,4,1,1,'a'],[.16,0,0,0],[.2,1,-2,1,'u'],[.16,0,0,0],[.3,5,1,1,'a']]),
+  P('Ketiban gosip', 'Iiih… masaaa?', [[.45,8,6,1,'i'],[.12,0,0,0],[.15,2,2,1,'a'],[.6,3,9,1,'a']]),
+  P('Pasien suntik', 'Aduh… aduuuh!', [[.16,3,3,1,'a'],[.22,7,4,1,'u'],[.18,0,0,0],[.16,3,3,1,'a'],[.65,10,3,1,'u','v']])
 ];
 
 function envAt(n, u) {
@@ -636,6 +676,33 @@ function targetContour(p) {
   return {pitch, energy, dur: p.dur};
 }
 
+// timbre: smoothed log spectrum of a recording, 16 bands, one row every 20 ms
+const BANDS = 18, FFTN = 512;
+const melEdges = (() => { const m = f => 2595 * Math.log10(1 + f / 700), im = v => 700 * (10 ** (v / 2595) - 1), a = m(180), b = m(5200), e = []; for (let i = 0; i <= BANDS + 1; i++) e.push(im(a + (b - a) * i / (BANDS + 1))); return e; })();
+function fftPow(re) {
+  const n = re.length, im = new Float64Array(n);
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { const t = re[i]; re[i] = re[j]; re[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let k = 0; k < len / 2; k++) { const a = i + k, b = a + len / 2, xr = re[b] * cr - im[b] * ci, xi = re[b] * ci + im[b] * cr; re[b] = re[a] - xr; im[b] = im[a] - xi; re[a] += xr; im[a] += xi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } }
+  }
+  const p = new Float64Array(n / 2); for (let i = 0; i < n / 2; i++) p[i] = re[i] * re[i] + im[i] * im[i]; return p;
+}
+function timbreOf(x, sr) {
+  const f = Math.max(1, Math.round(sr / 16000)), r = sr / f, n = Math.floor(x.length / f), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < f; k++) s += x[i * f + k]; y[i] = s / f; }
+  const hop = Math.round(r * 0.02), rows = [];
+  for (let s = 0; s + FFTN < n; s += hop) {
+    const w = new Float64Array(FFTN); for (let i = 0; i < FFTN; i++) w[i] = y[s + i] * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / FFTN));
+    const p = fftPow(w), e = [];
+    for (let b = 0; b < BANDS; b++) { let q = 0, ws = 0; const lo = melEdges[b], c = melEdges[b + 1], hi = melEdges[b + 2]; for (let i = Math.floor(lo * FFTN / r); i <= Math.ceil(hi * FFTN / r); i++) { const fr = i * r / FFTN, g = Math.max(0, Math.min((fr - lo) / (c - lo), (hi - fr) / (hi - c))); if (g > 0) { q += g * p[i]; ws += g; } } e.push(q / Math.max(1e-9, ws)); }
+    rows.push(e);
+  }
+  return rows;
+}
+// log bands -> first cepstral coefficients (spectral shape without loudness or pitch detail)
+const NC = 7;
+function shape(e) { const mx = Math.max(...e, 1e-12), l = e.map(v => Math.log(v / mx + 1e-3)), c = []; for (let k = 1; k <= NC; k++) { let s = 0; for (let b = 0; b < BANDS; b++) s += l[b] * Math.cos(Math.PI * k * (b + 0.5) / BANDS); c.push(s / BANDS); } return c; }
 // Pitch (YIN) and loudness of a recording, 10 ms steps
 function analyze(x, sr) {
   const f = Math.max(1, Math.round(sr / 16000)), r = sr / f, n = Math.floor(x.length / f);
@@ -678,7 +745,7 @@ function analyze(x, sr) {
     for (let k = -2; k <= 2; k++) { const v = pitch[i + k]; if (v != null) w.push(v); }
     w.sort((a, b) => a - b); out[i] = w[w.length >> 1];
   }
-  return {pitch: out, energy};
+  return {pitch: out, energy, tim: timbreOf(x, sr).map(shape)};
 }
 
 const clamp = v => Math.max(0, Math.min(1, v));
@@ -732,6 +799,21 @@ function dtw(a, b) {
   return {avg: D[at(n, m)] / Math.max(1, pairs.length), pairs};
 }
 
+function timbreGap(U, T, ua, ub, uOn, tOn) {
+  // how far apart the sound colour is (0 = same vowel shapes), allowing small timing shifts
+  if (!U || !T || !U.length || !T.length) return null;
+  const N = 40, ur = [], tr = [];
+  for (let i = 0; i < N; i++) { ur.push(U[Math.min(U.length - 1, Math.round((ua + (ub - ua) * i / (N - 1)) / 2))]); tr.push(T[Math.round((T.length - 1) * i / (N - 1))]); }
+  let s = 0, n = 0;
+  for (let i = 0; i < N; i++) {
+    if (!tOn(i / (N - 1))) continue;
+    let best = 1.5;
+    for (let d = -3; d <= 3; d++) { const j = i + d; if (j < 0 || j >= N || !uOn(j / (N - 1))) continue; let q = 0; for (let k = 0; k < tr[i].length; k++) q += (ur[j][k] - tr[i][k]) ** 2; best = Math.min(best, Math.sqrt(q)); }
+    s += best; n++;
+  }
+  return n ? s / n : null;
+}
+function shiftEnv(u, t) { let best = -1; const N = t.length; for (let s = -10; s <= 10; s += 2) { const a = [], b = []; for (let i = 0; i < N; i++) { const j = i + s; a.push(j >= 0 && j < N ? u[j] : 0); b.push(t[i]); } best = Math.max(best, pearson(a, b)); } return best; }
 function score(user, target) {
   const E = user.energy, mx = Math.max(1e-9, ...E);
   let ua = -1, ub = -1;
@@ -743,24 +825,30 @@ function score(user, target) {
   const uE = resample(E, ua, ub, N).map(v => v / mx), tE = resample(target.energy, 0, target.energy.length - 1, N);
   const uV = uP.filter(v => v != null), tV = tP.filter(v => v != null);
   const um = median(uV), tm = median(tV);
-  const a = uV.map(v => v - um), b = tV.map(v => v - tm);
-  const {avg} = dtw(a, b);
-  const dtwScore = clamp(1 - (avg - 0.3) / 3.2);
-  let melody = dtwScore;
-  if (stdev(b) >= 1) {
+  const a = uV.map(v => v - um), b = tV.map(v => v - tm), sb = stdev(b), sa = stdev(a);
+  // sound colour
+  const gap = timbreGap(user.tim, target.tim, ua, ub, x => uE[Math.round(x * (N - 1))] > 0.2, x => tE[Math.round(x * (N - 1))] > 0.2);
+  const color = gap == null ? null : clamp(1 - (gap - 0.46) / 0.52);
+  // tune: must move the way the original moves. A flat hum explains nothing, so it earns nothing.
+  let melody;
+  if (sb >= 1) {
+    const {avg} = dtw(a, b), idle = b.reduce((s, v) => s + Math.min(6, Math.abs(v)), 0) / b.length;
     const corr = shiftCorr(uP.map(v => v == null ? null : v - um), tP.map(v => v == null ? null : v - tm));
-    melody = 0.5 * dtwScore + 0.5 * clamp((corr - 0.1) / 0.8);
-  }
+    const reach = clamp((sa / sb - 0.08) / 0.5);
+    melody = 0.55 * clamp((corr - 0.25) / 0.6) * reach + 0.45 * clamp((1 - avg / Math.max(0.6, idle)) / 0.65) * clamp((corr + 0.1) / 0.5);
+  } else melody = clamp(1 - (sa - 0.8) / 2.6) * (color == null ? 0.8 : 0.4 + 0.6 * color);
   const uDur = (ub - ua + 1) * 0.01, ratio = uDur / target.dur;
-  const durScore = Math.exp(-1.2 * Math.abs(Math.log(ratio)));
+  const durScore = Math.exp(-1.5 * Math.max(0, Math.abs(Math.log(ratio)) - 0.08));
   const tMean = tE.reduce((s, v) => s + v, 0) / N, tCV = stdev(tE) / Math.max(1e-9, tMean);
   const uMean = uE.reduce((s, v) => s + v, 0) / N, uCV = stdev(uE) / Math.max(1e-9, uMean);
-  const envScore = tCV >= 0.25 ? clamp((pearson(uE, tE) + 0.1) / 0.8) : clamp(1 - Math.max(0, uCV - 0.4));
-  const rhythm = 0.45 * durScore + 0.55 * envScore;
-  const total = Math.round(100 * clamp(0.6 * melody + 0.4 * rhythm * (0.4 + 0.6 * melody)));
+  const envScore = tCV >= 0.25 ? clamp((shiftEnv(uE, tE) - 0.1) / 0.6) : clamp(1 - Math.max(0, uCV - 0.4));
+  // right length alone is easy, so rhythm and colour only count in full when the tune is there
+  const rhythm = (0.4 * durScore + 0.6 * envScore) * (0.3 + 0.7 * clamp(melody * 1.4));
+  const timbre = (color == null ? melody : color) * (0.35 + 0.65 * clamp(melody * 1.4));
+  const total = Math.round(100 * clamp(0.4 * melody + 0.3 * rhythm + 0.3 * timbre));
   const plotT = tP.map(v => v == null ? null : v - tm);
   const plotU = uP.map(v => v == null ? null : v - um);
-  return {silent: false, total, melody: Math.round(melody * 100), rhythm: Math.round(rhythm * 100), plotT, plotU, ratio};
+  return {silent: false, total, melody: Math.round(melody * 100), rhythm: Math.round(rhythm * 100), timbre: Math.round(timbre * 100), pace: 0.4 * durScore + 0.6 * envScore, plotT, plotU, ratio};
 }
 /*ANALYSIS-END*/
 
@@ -1290,9 +1378,9 @@ const whoOf = bi => S.vwho ? S.vwho[bi] : Object.keys(S.roles).find(k => S.roles
 const myRoles = () => S.vs ? (S.vroles?.[me] || []).map(i => S.vs.roles[i]) : [];
 function sceneDeck() {
   const std = [...SCENES.keys()], mine = vReady().map(it => 'v:' + it.id);
-  if (S.vsrc === 'mine' && mine.length) return shuffle(mine);
-  if (S.vsrc === 'mix' && mine.length) return shuffle([...std, ...mine]);
-  return shuffle(std);
+  if (S.vsrc === 'mine' && mine.length) return freshOrder(mine, 'adegan');
+  if (S.vsrc === 'mix' && mine.length) return freshOrder([...std, ...mine], 'adegan');
+  return freshOrder(std, 'adegan');
 }
 let vidItem = null, vidOrig = null;
 async function startVideoScene(it) {
@@ -1534,7 +1622,7 @@ async function pickFlippable() {
   const later = S.order.map((k, i) => i).filter(i => i > S.round && typeof S.order[i] === 'number');
   for (const i of [S.round, ...later].slice(0, 12)) {
     const P = PROMPTS[S.order[i]], r = revBuf(await promptBuf(P));
-    if (score(analyze(mono(r), r.sampleRate), targetContour(P)).total < 60) { [S.order[S.round], S.order[i]] = [S.order[i], S.order[S.round]]; S.prompt = S.order[S.round]; return; }
+    if (score(analyze(mono(r), r.sampleRate), targetContour(P)).total < 45) { [S.order[S.round], S.order[i]] = [S.order[i], S.order[S.round]]; S.prompt = S.order[S.round]; return; }
   }
 }
 const revMemo = new WeakMap();
@@ -1572,6 +1660,14 @@ async function promptBuf(p) {
   if (promptMemo.has(p)) return promptMemo.get(p);
   const c = new OfflineAudioContext(1, Math.ceil((p.dur + 0.25) * 44100), 44100); synthPrompt(c, c.destination, 0.02, p);
   const b = await c.startRendering(); promptMemo.set(p, b); return b;
+}
+// what a built-in sound is judged against: its exact tune, plus its sound colour measured from the rendered audio
+const targetMemo = new Map();
+async function promptTarget(p) {
+  if (targetMemo.has(p)) return targetMemo.get(p);
+  const t = targetContour(p);
+  try { const b = await promptBuf(p); t.tim = makeTarget(analyze(mono(b), b.sampleRate))?.tim; } catch (e) {}
+  targetMemo.set(p, t); return t;
 }
 function playPrompt(p) {
   const c = audio(); musicDuck(p.dur); synthPrompt(c, out, c.currentTime + 0.06, p);
@@ -1736,7 +1832,7 @@ function pushState() {
   if (!isHost) return;
   const s = {...S, remain: S.deadline ? S.deadline - Date.now() : 0};
   for (const c of conns.values()) if (c.open) c.send({t: 'state', s});
-  applyState(s);
+  applyState(s); saveRoom();
 }
 function cueAll(m) {
   for (const c of conns.values()) if (c.open) c.send({t: 'cue', ...m});
@@ -1760,31 +1856,50 @@ async function createRoom() {
   const name = myName(), code = genCode();
   $('#createbtn').disabled = true;
   if (!qs.get('server')) iceList = await iceServers();
-  isHost = true; peer = newPeer(PREFIX + code);
-  peer.on('open', () => {
+  openHost(code, () => {
     me = 'host';
     S = {code, phase: 'lobby', mode: CFG.mode, round: 0, nr: CFG.nr, recTime: CFG.recTime, audioAll: CFG.audioAll, tw: CFG.tw || 'some', twist: null, twDeck: [], prompt: -1, order: [], players: [], show: null, wheel: null, deadline: 0, maker: null, mdur: 0, cards: [], fInfo: null, src: LIB.items.length ? CFG.src : 'std', clipName: '', cdur: 0, nlib: LIB.items.length, scene: -1, roles: {}, beats: [], team: null, starSum: 0, lastTl: null, skipText: '', vsrc: vReady().length ? CFG.vsrc : 'std', vs: null};
+    keyOf[me] = MYKEY; S.keys = keyOf;
     mySkin = skinFrom3D(); addPlayer(me, name, mySkin, myLook()); enterRoom(); pushState();
     myHead().then(d => { if (d) { heads[me] = d; renderStage(); } });
-  });
-  peer.on('connection', c => {
+  }, () => { isHost = false; $('#createbtn').disabled = false; createRoom(); });
+}
+// claims the room code on the network and listens for players
+function openHost(code, ready, taken) {
+  isHost = true; const pr = peer = newPeer(PREFIX + code); let up = false;
+  pr.on('open', () => { if (up) return; up = true; ready(); });
+  pr.on('connection', c => {
     c.on('open', () => { const old = conns.get(c.peer); conns.set(c.peer, c); seenAt[c.peer] = Date.now(); if (old && old !== c) try { old.close(); } catch (e) {} });
     c.on('data', m => { if (conns.get(c.peer) === c) hostHandle(c.peer, m); });
     c.on('close', () => { if (conns.get(c.peer) === c) { conns.delete(c.peer); dropPlayer(c.peer); } });
   });
-  peer.on('error', e => {
-    if (e.type === 'unavailable-id') { peer.destroy(); isHost = false; $('#createbtn').disabled = false; createRoom(); return; }
-    if (!S) { homeErr('Gagal membuat ruangan (' + e.type + '). Cek koneksi internet lalu coba lagi.'); $('#createbtn').disabled = false; }
+  pr.on('error', e => {
+    if (e.type === 'unavailable-id') {
+      if (!up) { pr.destroy(); taken(); return; }
+      // this device slept, and a friend carried on with the room meanwhile
+      if (!leaving) { leaving = true; dropRoom(); try { sessionStorage.setItem('pp-taken', '1'); } catch (e2) {} location.hash = code; location.reload(); }
+      return;
+    }
+    if (!S) { homeErr('Gagal membuat ruangan (' + e.type + '). Cek koneksi internet lalu coba lagi.'); $('#createbtn').disabled = false; const b = $('#resume'); if (b && !b.hidden) { b.disabled = false; resumeLabel(); } }
+    else if (!up && taking) { pr.destroy(); taken(); }
   });
-  peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+  pr.on('disconnected', () => { if (!leaving && !pr.destroyed) try { pr.reconnect(); } catch (e) {} });
 }
 
 // a key that stays on this device, so the host can give a dropped player their place (and score) back
 const MYKEY = (() => { try { let k = localStorage.getItem('pp-key'); if (!k) { k = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('pp-key', k); } return k; } catch (e) { return Math.random().toString(36).slice(2); } })();
 let leaving = false, connSeq = 0, rejoinN = 0, lastHostMsg = 0, joinCode = '', joinName = '';
-function reconnecting(on) {
+let lostAt = 0, byeHost = false;
+function reconnecting(on, why) {
+  if (!on) { lostAt = 0; byeHost = false; } else if (!lostAt) lostAt = Date.now();
   let el = $('#rejoin');
-  if (on && !el) { el = document.createElement('div'); el.id = 'rejoin'; el.innerHTML = '<b>Menyambung ulang…</b><small>Skormu aman. Jangan tutup halaman ini.</small>'; document.body.append(el); }
+  if (on && !el) { el = document.createElement('div'); el.id = 'rejoin'; el.innerHTML = '<b></b><small></small><button type="button" hidden>Lanjutkan tanpa host</button>'; el.querySelector('button').addEventListener('click', takeOver); document.body.append(el); }
+  if (el && on) {
+    const can = !isHost && !taking && (byeHost || Date.now() - lostAt > 11000);
+    el.querySelector('b').textContent = taking ? 'Mengambil alih ruangan…' : byeHost ? 'Host keluar' : 'Menyambung ulang…';
+    el.querySelector('small').textContent = why || (can ? 'Salah satu dari kalian bisa jadi host baru. Skor tetap aman.' : 'Skormu aman. Jangan tutup halaman ini.');
+    el.querySelector('button').hidden = !can;
+  }
   if (el) el.hidden = !on;
 }
 function hookHost(onFail) {
@@ -1803,14 +1918,14 @@ function hookHost(onFail) {
   c.on('close', () => { if (seq === connSeq && S) lostHost(); });
 }
 function lostHost() {
-  if (leaving || !S) return;
+  if (leaving || taking || isHost || !S) return;
   connSeq++; reconnecting(true);
-  if (++rejoinN > 25) { reconnecting(false); roomMsg('Koneksi ke host terputus. Muat ulang halaman untuk bergabung lagi.'); return; }
+  if (++rejoinN > 150) { reconnecting(false); roomMsg('Koneksi ke host terputus. Muat ulang halaman untuk bergabung lagi.'); return; }
   setTimeout(() => {
-    if (leaving) return;
+    if (leaving || taking || isHost) return;
     if (peer.destroyed) {
       peer = newPeer();
-      peer.on('open', id => { me = id; hookHost(lostHost); });
+      const old = me; peer.on('open', id => { if (isHost || taking) return; if (S && old !== id) renameId(old, id); me = id; hookHost(lostHost); });
       peer.on('error', () => setTimeout(lostHost, 500));
       return;
     }
@@ -1818,6 +1933,7 @@ function lostHost() {
     hookHost(lostHost);
   }, rejoinN === 1 ? 600 : 2500);
 }
+setInterval(() => { if (lostAt && !isHost) reconnecting(true); }, 1000);
 // the host pings every few seconds; silence for too long means the link died without telling us
 setInterval(() => {
   if (!isHost && S && hostConn?.open && !leaving && Date.now() - lastHostMsg > 14000) { try { hostConn.close(); } catch (e) {} lostHost(); }
@@ -1846,7 +1962,7 @@ async function joinRoom() {
     if (e.type === 'peer-unavailable') homeErr(`Ruangan ${code} tidak ditemukan. Pastikan kodenya benar dan layar host tetap menyala dengan halaman game terbuka.`);
     else homeErr('Gagal tersambung (' + e.type + '). Cek koneksi internet lalu coba lagi.');
   });
-  peer.on('disconnected', () => { if (!leaving) try { peer.reconnect(); } catch (e) {} });
+  peer.on('disconnected', () => { if (!leaving && !isHost && !taking && !peer.destroyed) try { peer.reconnect(); } catch (e) {} });
 }
 
 const clipAB = {};
@@ -1856,8 +1972,56 @@ function clientHandle(m) {
   else if (m.t === 'clip') { clipAB[m.id] = m.ab; clipBufs[m.id] = decode(m.ab).catch(() => null); }
   else if (m.t === 'cue') { visualCue(m); if (S?.audioAll) runCue(m); }
   else if (m.t === 'ping') {}
+  else if (m.t === 'bye') { byeHost = true; try { hostConn.close(); } catch (e) {} lostHost(); }
   else if (m.t === 'react') showReaction(m.e, m.id, m.to);
   else if (m.t === 'head' && okHead(m.data)) { heads[m.id] = m.data; renderStage(); }
+}
+
+// ---------- the host vanished: reopen the same room, on the old device or on a friend's ----------
+const ROOMKEY = 'pp-room', ROOM_AGE = 30 * 60e3;
+function saveRoom() { try { localStorage.setItem(ROOMKEY, JSON.stringify({at: Date.now(), S: {...S, show: null, vote: null, wheel: null, fin: null, deadline: 0}})); } catch (e) {} }
+function dropRoom() { try { localStorage.removeItem(ROOMKEY); } catch (e) {} }
+function savedRoom() { try { const d = JSON.parse(localStorage.getItem(ROOMKEY)); return d?.S?.code && Date.now() - d.at < ROOM_AGE && !['lobby', 'final'].includes(d.S.phase) ? d : null; } catch (e) { return null; } }
+// put a room back to the start of the round it was in, waiting for everyone
+function rewind(s) {
+  S = s; for (const k of Object.keys(keyOf)) delete keyOf[k]; Object.assign(keyOf, S.keys || {}); S.keys = keyOf;
+  const over = ['lobby', 'final'].includes(S.phase), snap = S.snap;
+  for (const p of S.players) { p.online = p.id === me; p.st = ''; p.score = null; p.judges = null; p.note = ''; p.inRound = false; if (snap && !over) p.total = snap.t[p.id] ?? p.total; }
+  if (over) { S.players = S.players.filter(p => p.id === me); for (const p of S.players) p.total = 0; S.round = 0; S.order = []; S.stats = {}; S.starSum = 0; }
+  else if (snap) { S.stats = JSON.parse(JSON.stringify(snap.s || {})); S.starSum = snap.star || 0; S.fin = null; }
+  Object.assign(S, {phase: over ? 'lobby' : 'pause', show: null, vote: null, wheel: null, deadline: 0, vs: null, twist: null, team: null, fin: null, remain: 0});
+  delete S.remain; votes = null; best = null; finSeq++; makerSeq = S.round; famDeck = [];
+}
+async function resumeRoom() {
+  const d = savedRoom(); if (!d) { $('#resume').hidden = true; return; }
+  if (!(await prepare())) return;
+  const b = $('#resume'); b.disabled = true; b.querySelector('b').textContent = 'Membuka ruangan…';
+  if (!qs.get('server')) iceList = await iceServers();
+  let n = 0;
+  const open = () => openHost(d.S.code, () => {
+    me = 'host'; rewind(d.S); const p = S.players.find(x => x.id === me); if (p) { p.look = myLook(); keyOf[me] = MYKEY; }
+    enterRoom(); pushState(); myHead().then(h => { if (h) { heads[me] = h; renderStage(); } });
+  }, () => {
+    // the old connection can hold the code for a little while; after that somebody else is hosting
+    if (++n < 6) { setTimeout(open, 3000); return; }
+    dropRoom(); isHost = false; b.hidden = true; $('#joincode').value = d.S.code; go('join'); homeErr('Ruangan ini sudah dilanjutkan temanmu. Tekan Gabung, skormu masih ada.');
+  });
+  open();
+}
+let taking = false;
+// a friend takes over: same code, so everyone else finds the room by themselves
+function takeOver() {
+  if (taking || isHost || !S) return;
+  taking = true; reconnecting(true); connSeq++;
+  try { hostConn?.close(); } catch (e) {} const old = peer, mine = me, s = JSON.parse(JSON.stringify(S));
+  openHost(S.code, () => {
+    try { old.destroy(); } catch (e) {}
+    S = s; if (S.players.some(p => p.id === 'host')) { S.keys = S.keys || {}; renameId('host', 'host-lama'); }
+    renameId(mine, 'host'); me = 'host'; if (myVote.id === 'host') myVote.id = null;
+    rewind(S); keyOf[me] = MYKEY; taking = false; rejoinN = 0; reconnecting(false);
+    if (!LIB.items.length) S.src = 'std'; S.nlib = LIB.items.length;
+    panelKey = ''; pushState();
+  }, () => { taking = false; isHost = false; peer = old; reconnecting(true, 'Host masih tersambung. Mencoba masuk lagi…'); rejoinN = 1; lostHost(); });
 }
 
 // ---------- host logic ----------
@@ -1930,9 +2094,9 @@ function receiveSubmit(p, ab, off) {
   if (!(S.phase === 'record' || S.phase === 'grace') || !p.inRound || clips[p.id]) return;
   ab = toAB(ab); clips[p.id] = {ab, off: Number.isFinite(off) ? Math.max(-2, Math.min(3, off)) : 0}; p.st = 'done';
   if (S.vs) { pending[p.id] = decode(ab).then(b => { clips[p.id].buf = b; }).catch(() => {}); pushState(); checkAllDone(); return; }
-  const target = S.mode === 'bikin' ? makerTarget : S.mode === 'adegan' ? targetContour(guideFor(p.id)) : S.prompt >= 0 ? targetContour(PROMPTS[S.prompt]) : origTarget;
+  const target = S.mode === 'bikin' ? makerTarget : S.mode === 'adegan' ? targetContour(guideFor(p.id)) : S.prompt >= 0 ? promptTarget(PROMPTS[S.prompt]) : origTarget;
   pending[p.id] = (async () => {
-    try { const buf = await decode(ab); clips[p.id].buf = buf; const sb = S.twist === 'mundur' ? revBuf(buf) : buf; R[p.id] = score(analyze(mono(sb), sb.sampleRate), target); }
+    try { const buf = await decode(ab); clips[p.id].buf = buf; const sb = S.twist === 'mundur' ? revBuf(buf) : buf; R[p.id] = score(analyze(mono(sb), sb.sampleRate), await target); }
     catch (e) { R[p.id] = {silent: true}; }
   })();
   pushState(); checkAllDone();
@@ -1942,13 +2106,22 @@ function checkAllDone() {
   if (S.phase === 'record' && active.length && active.every(p => p.st === 'done')) finishRecord();
 }
 let hostTimer;
+// what was played lately on this device goes to the back of the deck, so the next game brings something new
+const seenKey = (tag, k) => typeof k === 'number' ? (tag === 'adegan' ? SCENES[k]?.name : tag === 'tokoh' ? FAMOUS[k]?.who + FAMOUS[k]?.line : PROMPTS[k]?.name) : k;
+function seenList(tag) { try { const l = JSON.parse(localStorage.getItem('pp-seen-' + tag)); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function markSeen(tag, k) { const n = seenKey(tag, k), l = seenList(tag).filter(x => x !== n); l.push(n); try { localStorage.setItem('pp-seen-' + tag, JSON.stringify(l.slice(-120))); } catch (e) {} }
+function freshOrder(keys, tag) {
+  const l = seenList(tag), age = k => l.indexOf(seenKey(tag, k)), a = shuffle(keys);
+  return [...a.filter(k => age(k) < 0), ...a.filter(k => age(k) >= 0).sort((x, y) => age(x) - age(y))];
+}
 async function startRound() {
   clearTimeout(hostTimer);
   for (const k of Object.keys(R)) delete R[k];
   for (const k of Object.keys(clips)) delete clips[k];
   for (const k of Object.keys(pending)) delete pending[k];
-  if (S.round === 0 || !S.order.length) S.order = shuffle(S.mode === 'tiru' ? poolKeys([...PROMPTS.keys()]) : [...PROMPTS.keys()]);
-  S.prompt = S.order[S.round % S.order.length];
+  if (S.mode !== 'adegan' && !S.order.length) S.order = freshOrder(S.mode === 'tiru' ? poolKeys([...PROMPTS.keys()]) : [...PROMPTS.keys()], 'tiru');
+  S.snap = {t: Object.fromEntries(S.players.map(p => [p.id, p.total])), s: JSON.parse(JSON.stringify(S.stats || {})), star: S.starSum || 0}; S.keys = keyOf;
+  S.prompt = S.mode === 'adegan' ? 0 : S.order[S.round % S.order.length];
   if (typeof S.prompt === 'string') { if (!(await loadOrig(S.prompt.slice(2)))) S.prompt = Math.floor(Math.random() * PROMPTS.length); else S.prompt = -1; }
   for (const p of S.players) { p.inRound = p.online; p.st = ''; p.score = null; p.note = ''; }
   S.show = null; S.wheel = null; S.deadline = 0; S.team = null;
@@ -1959,6 +2132,7 @@ async function startRound() {
   const tk = pickTwist();
   if (tk === 'mundur' && S.mode === 'tiru' && S.prompt >= 0) await pickFlippable();
   if (tk) { S.twist = tk; pushState(); cueAll({what: 'intro', k: 'twist', top: 'Ronde kejutan!', text: `${TW[tk].e} ${TW[tk].n}`, ms: 2600}); await sleep(4200); }
+  if (S.mode === 'tiru' && S.prompt >= 0) markSeen('tiru', S.prompt); else if (S.mode === 'tiru') markSeen('tiru', S.order[S.round % S.order.length]);
   if (S.mode === 'bikin') return startMake();
   if (S.mode === 'adegan') return startScene();
   S.phase = 'listen'; pushState();
@@ -2010,9 +2184,9 @@ function startMake() {
   S.fInfo = null; pickedKey = null;
   if (famDeck.length < 3) {
     const keys = famousDeck();
-    famDeck = shuffle(keys.length >= 3 ? keys : [...keys, ...FAMOUS.keys()]);
+    famDeck = freshOrder(keys.length >= 3 ? keys : [...keys, ...FAMOUS.keys()], 'tokoh');
   }
-  cardKeys = famDeck.splice(0, 3);
+  cardKeys = famDeck.splice(0, 3); cardKeys.forEach(k => markSeen('tokoh', k));
   S.cards = cardKeys.map(k => typeof k === 'string' ? {who: 'Klip asli dari koleksi', line: LIB.items.find(x => x.id === k.slice(2))?.name || 'Klip', how: 'Dengar aslinya dulu, lalu peragakan semirip mungkin', clip: true} : {who: FAMOUS[k].who, line: FAMOUS[k].line, how: FAMOUS[k].how, clip: !!linkedClip(k), famous: true});
   setTimeout(() => sendCardClips(), 50);
   for (const p of S.players) p.inRound = false;
@@ -2031,7 +2205,7 @@ function makeTarget(u) {
   if (ua < 0 || ub - ua < 15) return null;
   const pitch = u.pitch.slice(ua, ub + 1);
   if (pitch.filter(v => v != null).length < 8) return null;
-  return {pitch, energy: E.slice(ua, ub + 1).map(v => v / mx), dur: (ub - ua + 1) * 0.01};
+  return {pitch, energy: E.slice(ua, ub + 1).map(v => v / mx), dur: (ub - ua + 1) * 0.01, tim: u.tim?.slice(ua >> 1, (ub >> 1) + 1)};
 }
 async function makerSubmit(p, ab) {
   clips.__maker = {ab}; p.st = 'done'; pushState();
@@ -2068,11 +2242,11 @@ function skipRound(text) {
 // mode "Adegan Bareng": everyone plays one role in the same scene
 function guideFor(id) { const sc = curScene(), bi = S.roles[id]; return sc && bi != null ? sc.beats[bi].gp : null; }
 async function startScene() {
-  if (S.round === 0 || !S.order.length) S.order = sceneDeck();
-  const key = S.order[S.round % S.order.length];
+  if (!S.order.length) S.order = sceneDeck();
+  const key = S.order[S.round % S.order.length]; markSeen('adegan', key);
   S.vs = null; S.vwho = null; S.vroles = null; S.lastV = null; vidItem = null;
   if (typeof key === 'string') { const it = VLIB.items.find(x => 'v:' + x.id === key && x.lines?.length); if (it) return startVideoScene(it); }
-  S.scene = typeof key === 'number' ? key : 0;
+  S.scene = typeof key === 'number' ? key : Math.floor(Math.random() * SCENES.length);
   const sc = SCENES[S.scene], cast = shuffle(S.players.filter(p => p.online));
   const n = Math.min(8, cast.length);
   S.beats = sc.beats.map((b, i) => i).filter(i => sc.beats[i].k <= n);
@@ -2084,7 +2258,8 @@ async function startScene() {
   await sleep(9000);
   if (S.phase === 'cast' && S.round === r) beginRecord();
 }
-function sceneScore(r) { return r && !r.silent ? Math.round(40 + 0.6 * r.total) : 0; }
+// scenes are about acting, so length and loudness count more than the exact tune
+function sceneScore(r) { return !r || r.silent ? 0 : r.pace == null ? Math.round(40 + 0.6 * r.total) : Math.round(45 + 35 * r.pace + 0.2 * r.melody); }
 async function runScene() {
   if (S.vs) return runVideoScene();
   const sc = SCENES[S.scene], who = {};
@@ -2148,34 +2323,41 @@ async function runShow() {
   const bik = S.mode === 'bikin', prompt = bik ? {dur: Math.min(clips.__maker?.buf?.duration || 2, MAKE_MAX + 0.5)} : curPrompt();
   const order = shuffle(S.players.filter(p => p.inRound).map(p => p.id));
   if (S.audioAll) for (const id of order) if (clips[id]) for (const c of conns.values()) if (c.open && c.peer !== id) c.send({t: 'clip', id, ab: clips[id].ab});
+  // more players, shorter pauses: nobody should wait long for their own turn
+  const q = order.length >= 6 ? 0.7 : order.length >= 4 ? 0.82 : 1, wait = ms => sleep(ms * q);
+  const original = async again => {
+    S.show.i = -1; S.show.step = 'orig'; pushState();
+    await intro('orig', again ? 'Ingat lagi' : bik ? 'Contohnya dulu' : 'Ini aslinya', bik ? `Versi ${S.players.find(x => x.id === S.maker)?.name || 'pembuat'}` : 'Suara aslinya', 1300);
+    cueAll(bik ? {what: 'clip', id: '__maker'} : {what: 'prompt', n: 1});
+    await sleep((prompt.dur + 0.5) * 1000);
+  };
   S.phase = 'show'; S.show = {order, i: -1, step: 'intro'}; pushState();
-  await sleep(2500);
+  await sleep(1500);
   for (let i = 0; i < order.length; i++) {
     const p = S.players.find(x => x.id === order[i]); if (!p) continue;
     const r = R[p.id], clip = clips[p.id];
-    S.show.i = i; S.show.step = 'orig'; pushState();
-    await intro('orig', bik ? 'Contohnya dulu' : 'Ingat lagi', bik ? `Versi ${S.players.find(x => x.id === S.maker)?.name || 'pembuat'}` : 'Suara aslinya');
-    cueAll(bik ? {what: 'clip', id: '__maker'} : {what: 'prompt', n: 1});
-    await sleep((prompt.dur + 0.8) * 1000);
+    // the original plays once up front, and again halfway when many people perform
+    if (i === 0 || (order.length >= 6 && i === Math.ceil(order.length / 2))) await original(i > 0);
+    S.show.i = i;
     if (clip?.buf) {
       S.show.step = 'rec'; pushState();
-      await intro('rec', TW[S.twist]?.rec || 'Sekarang giliran', `${p.name}!`);
+      await intro('rec', TW[S.twist]?.rec || 'Sekarang giliran', `${p.name}!`, 1150);
       cueAll({what: 'clip', id: p.id, fx: S.twist || ''});
-      await sleep((fxLen(clip.buf, S.twist) + 0.6) * 1000);
+      await sleep((fxLen(clip.buf, S.twist) + 0.35) * 1000);
     }
     p.judges = judgeScores(clip ? r : null); const raw = judgeTotal(p.judges); p.score = raw * (S.double ? 2 : 1);
     p.melody = r?.melody || 0; p.rhythm = r?.rhythm || 0;
     p.note = !clip ? 'Tidak merekam' : r?.silent ? 'Tidak terdengar suara' : S.double && raw ? 'Poin ganda ×2' : '';
     keepBest(p, raw, clip);
     S.show.step = 'judge'; S.show.jn = 0; pushState();
-    cueAll({what: 'drumroll', sec: 1.3}); await sleep(1500);
-    for (let j = 0; j < 3; j++) { S.show.jn = j + 1; pushState(); cueAll({what: 'jding', j, s: p.judges[j].s}); await sleep(850); }
+    cueAll({what: 'drumroll', sec: 0.9}); await wait(1050);
+    for (let j = 0; j < 3; j++) { S.show.jn = j + 1; pushState(); cueAll({what: 'jding', j, s: p.judges[j].s}); await wait(700); }
     p.total += p.score;
     S.show.step = 'score'; pushState();
     cueAll({what: 'crowd', kind: raw >= 70 ? 'cheer' : raw >= 40 ? 'clap' : 'boo'});
     if (raw >= 80) { cueAll({what: 'confetti'}); cueAll({what: 'vibe', k: 'disco'}); }
     else if (raw < 40) cueAll({what: 'vibe', k: 'flop'});
-    await sleep(3000);
+    await wait(2300);
   }
   const mk = bik && S.players.find(x => x.id === S.maker), copied = order.filter(id => id !== S.maker);
   if (mk && copied.length) {
@@ -2272,13 +2454,13 @@ function introCard(m) {
 }
 const st$ = () => $('.stage');
 // host: announce, then wait for the sting before the sound itself
-async function intro(k, top, text) {
-  cueAll({what: 'intro', k, top, text});
-  await sleep(INTRO_MS);
+async function intro(k, top, text, ms = INTRO_MS) {
+  cueAll({what: 'intro', k, top, text, ms});
+  await sleep(ms);
 }
 
 // ---------- audience vote: who was the funniest this round ----------
-const VOTE_T = 15, VOTE_BONUS = 10;
+const VOTE_T = 12, VOTE_BONUS = 10;
 let votes = null;
 async function runVote(cands) {
   cands = cands.filter(id => S.players.find(p => p.id === id));
@@ -2694,7 +2876,8 @@ function renderSign() {
   const pr = S.mode === 'bikin' ? {name: fm ? (fm.clip && !fm.famous ? fm.line : `${fm.who}: “${fm.line}”`) : '', hint: 'tiru versi ' + nameOf(S.maker)} : curPrompt();
   const P = id => S.players.find(p => p.id === id);
   let h = '';
-  if (ph === 'lobby') h = `Menunggu pemain…<small>${esc(MODES[S.mode].name)}</small>`;
+  if (ph === 'pause') h = `Ruangan dibuka lagi<small>Menunggu semua kembali</small>`;
+  else if (ph === 'lobby') h = `Menunggu pemain…<small>${esc(MODES[S.mode].name)}</small>`;
   else if (ph === 'skip') h = `Ronde dilewati<small>${esc(S.skipText)}</small>`;
   else if (ph === 'make') h = S.maker === me ? (fm ? `Peragakan: ${esc(fm.who)}<small>“${esc(fm.line)}”</small>` : `Giliranmu!`) : `${esc(nameOf(S.maker))} ${fm ? 'berlatih' : 'memilih'}…`;
   else if (S.mode === 'adegan' && ph === 'cast') h = `${esc(sc.name)}<small>${esc(sc.from)}</small>`;
@@ -2713,6 +2896,7 @@ function renderSign() {
   else if (ph === 'show') {
     const p = S.show.i >= 0 ? P(S.show.order[S.show.i]) : null;
     if (S.show.step === 'maker') { const m = P(S.show.who); h = `Bonus +${m?.score ?? 0}<small>${esc(m?.name || '')}</small>`; }
+    else if (S.show.step === 'orig' && !p) h = `${esc(pr.name)}<small>${S.mode === 'bikin' ? 'Versi ' + esc(nameOf(S.maker)) : 'Suara aslinya'}</small>`;
     else if (!p) h = `Pertunjukan dimulai!<small>${esc(pr.name)}</small>`;
     else if (S.show.step === 'orig') h = `Giliran ${esc(p.name)}<small>${S.mode === 'bikin' ? 'Versi ' + esc(nameOf(S.maker)) : 'Aslinya'}</small>`;
     else if (S.show.step === 'rec') h = `${esc(p.name)} beraksi!<small>Versi ${esc(p.name)}</small>`;
@@ -2761,7 +2945,7 @@ function countUps() {
 function renderPanel(force) {
   if (!S) return;
   const P = $('#room'), ph = S.phase, mine = S.players.find(p => p.id === me);
-  const key = [ph, isHost, S.round, S.mode, S.twist, S.tw, !!S.fInfo, S.listenStep, myRec.state, S.wheel?.seq, S.wheel?.done, S.show?.i, S.show?.step, S.show?.jn, S.vote ? [S.vote.n, !!S.vote.win, myVote.id].join(',') : '', S.vs ? S.vs.id + vidPct() + S.show?.step : '', S.fin ? [S.fin.reveal, S.fin.step, S.fin.awards.filter(a => a.shown).length, S.fin.done].join(',') : '', S.double, ['lobby', 'show', 'final', 'wheel', 'recap', 'cast'].includes(ph) ? JSON.stringify(S.players.map(p => [p.name, p.total, p.online, p.score, p.note])) : '', ph === 'lobby' ? [S.nr, S.recTime, S.audioAll, S.src, S.nlib, isHost ? libVer + libMsg : ''] : ''].join('|');
+  const key = [ph, isHost, S.round, S.mode, S.twist, S.tw, !!S.fInfo, S.listenStep, myRec.state, S.wheel?.seq, S.wheel?.done, S.show?.i, S.show?.step, S.show?.jn, S.vote ? [S.vote.n, !!S.vote.win, myVote.id].join(',') : '', S.vs ? S.vs.id + vidPct() + S.show?.step : '', S.fin ? [S.fin.reveal, S.fin.step, S.fin.awards.filter(a => a.shown).length, S.fin.done].join(',') : '', S.double, ['lobby', 'pause', 'show', 'final', 'wheel', 'recap', 'cast'].includes(ph) ? JSON.stringify(S.players.map(p => [p.name, p.total, p.online, p.score, p.note])) : '', ph === 'lobby' ? [S.nr, S.recTime, S.audioAll, S.src, S.nlib, isHost ? libVer + libMsg : ''] : ''].join('|');
   if (!force && key === panelKey) return;
   panelKey = key;
   // phases you mostly watch get a taller stage on phones, and each new phase starts at the top of its panel
@@ -2789,6 +2973,9 @@ function renderPanel(force) {
       ${summary()}` +
       (isHost ? `<button class="go" id="startgame" style="min-height:58px;font-size:21px">Mulai permainan</button>` : `<p style="font-weight:800;margin-top:14px">Menunggu host…</p>`) + `</div></div>` +
       (isHost ? `<details class="roomset" ${setOpen ? 'open' : ''}><summary>Pengaturan</summary>${setUI(S)}</details>` : '');
+  } else if (ph === 'pause') {
+    const on = S.players.filter(p => p.online).length;
+    h = `<h2>Lanjut ke ronde ${S.round + 1} dari ${S.nr}</h2><p>${on} dari ${S.players.length} pemain sudah kembali. Skor dari ronde sebelumnya tetap ada, ronde ini diulang dari awal.</p>${board()}` + (isHost ? `<button class="go" id="carryon" style="min-height:58px;font-size:21px">Lanjutkan permainan</button>` : `<p style="font-weight:800">Menunggu ${esc(nameOf('host'))} melanjutkan…</p>`);
   } else if (ph === 'skip') {
     h = `<h2>Ronde dilewati</h2><p>${esc(S.skipText)}</p>`;
   } else if (ph === 'make') {
@@ -2853,7 +3040,7 @@ function renderPanel(force) {
 
 function enterRoom() {
   stopMicTest(); setTimeout(keepAwake, 100);
-  for (const id of ['#menu', '#joinp', '#skinp', '#setp', '#createp']) $(id).hidden = true;
+  for (const id of ['#menu', '#joinp', '#skinp', '#setp', '#createp', '#pracp']) $(id).hidden = true;
   $('#createset').innerHTML = '';
   $('#room').hidden = false; $('#roomtag').hidden = false; $('#exit').hidden = false;
   document.body.classList.remove('inmenu'); document.body.classList.add('inroom'); window.__stageMode = 'room'; window.Stage3D?.mode('room');
@@ -2863,6 +3050,7 @@ let lastWheelSeq = 0;
 function applyState(s) {
   if (!isHost) { S = s; localDeadline = s.remain ? Date.now() + s.remain : 0; } else localDeadline = S.deadline;
   $('#roomcode').textContent = S.code;
+  if (S.phase === 'pause') { myRec.key = ''; myRec.sent = false; myVote.id = null; }
   const grp = S.phase === 'make' ? 'm' : 'r', key = [S.round, S.prompt, S.mode, S.scene, grp].join(':');
   if (myRec.key !== key && ['make', 'listen', 'record', 'cast'].includes(S.phase)) {
     Object.assign(myRec, {key, state: 'idle', ab: null, buf: null, sent: false});
@@ -2932,11 +3120,90 @@ async function animateWheel(W) {
   await sleep(2600); if (spotOn === W.victim) { spotOn = null; renderStage(); }
 }
 
+// ---------- practice: one player, no room, same judges ----------
+const PR = {seq: 0, key: null, st: 'idle', buf: null, tgt: null, who: null, r: null, js: null, best: {}, stop: false, msg: ''};
+const prName = () => typeof PR.key === 'string' ? (LIB.items.find(x => x.id === PR.key.slice(2))?.name || 'Klip') : PROMPTS[PR.key]?.name;
+async function prPick(key) {
+  const seq = ++PR.seq;
+  const pool = [...PROMPTS.keys(), ...libKeys()].filter(k => k !== PR.key);
+  PR.key = key ?? freshOrder(pool, 'latihan')[0]; markSeen('latihan', PR.key);
+  Object.assign(PR, {st: 'load', who: null, buf: null, tgt: null, r: null, js: null, msg: ''}); prDraw();
+  try {
+    const b = typeof PR.key === 'string' ? await libBufOf(PR.key.slice(2)) : await promptBuf(PROMPTS[PR.key]);
+    const t = typeof PR.key === 'string' ? makeTarget(analyze(mono(b), b.sampleRate)) : await promptTarget(PROMPTS[PR.key]);
+    if (seq !== PR.seq) return;
+    if (!t) return prPick();
+    PR.src = b; PR.tgt = t; PR.st = 'idle';
+  } catch (e) { if (seq === PR.seq) { PR.st = 'idle'; PR.msg = 'Suaranya gagal dimuat. Coba suara lain.'; } }
+  if (seq === PR.seq) prDraw();
+}
+// the tune of the original and of the player, drawn on top of each other
+function prPlot(r) {
+  const all = [...r.plotT, ...r.plotU].filter(v => v != null), lo = Math.min(...all, -2) - 1, hi = Math.max(...all, 2) + 1, W = 320, H = 110;
+  const path = a => { let d = '', pen = false; a.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? 'L' : 'M'}${(i / (a.length - 1) * (W - 12) + 6).toFixed(1)} ${(H - 6 - (v - lo) / (hi - lo) * (H - 12)).toFixed(1)}`; pen = true; }); return d; };
+  return `<figure class="prplot"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Garis nada suara asli dan tiruanmu"><path class="t" d="${path(r.plotT)}"/><path class="u" d="${path(r.plotU)}"/></svg><figcaption><span class="t">Aslinya</span><span class="u">Tiruanmu</span></figcaption></figure>`;
+}
+function prTip(r) {
+  if (r.silent) return 'Suaramu hampir tidak terdengar. Dekatkan HP lalu coba lagi.';
+  if (r.ratio > 1.35) return 'Terlalu lama. Coba lebih singkat.';
+  if (r.ratio < 0.72) return 'Terlalu cepat selesai. Panjangkan sedikit.';
+  const low = [['melody', 'Ikuti naik turunnya nada. Lihat garis aslinya di atas.'], ['timbre', 'Bentuk mulutnya belum mirip. Tiru huruf vokalnya: a, i, u, e, o.'], ['rhythm', 'Jeda dan ketukannya belum pas. Dengarkan lagi iramanya.']].sort((a, b) => r[a[0]] - r[b[0]])[0];
+  return r[low[0]] >= 80 ? 'Mirip sekali! Siap tampil di panggung.' : low[1];
+}
+function prDraw() {
+  const box = $('#pracbox'); if (!box) return;
+  const p = typeof PR.key === 'number' ? PROMPTS[PR.key] : null, busy = PR.st === 'count' || PR.st === 'rec', mic = '<svg viewBox="0 0 24 24" width="44" height="44"><rect x="8" y="2.5" width="8" height="13" rx="4" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const btn = PR.st === 'count' ? `<div class="recbtn counting"><span class="rb-core"><b id="prcount">3</b></span><span class="rb-lbl">Siap…</span></div>`
+    : PR.st === 'rec' ? `<button class="recbtn live" data-pr="stop" aria-label="Berhenti merekam"><span class="rb-ring" aria-hidden="true"></span><span class="rb-core"><i class="rb-stop" aria-hidden="true"></i></span><span class="rb-lbl">Selesai</span></button>`
+    : `<button class="recbtn${PR.r ? ' again' : ''}" data-pr="rec" ${PR.tgt ? '' : 'disabled'}><span class="rb-ring" aria-hidden="true"></span><span class="rb-core" aria-hidden="true">${PR.r ? '↺' : mic}</span><span class="rb-lbl">${PR.r ? 'Ulang' : 'Rekam'}</span></button>`;
+  const tot = PR.js ? judgeTotal(PR.js) : 0, top = PR.best[PR.key];
+  box.innerHTML = `<div class="prname"><b>${esc(prName() || '')}</b>${p ? `<span>${esc(p.hint)}</span>` : ''}</div>
+    <div class="console">${btn}<div class="cside"><button class="cbtn" data-pr="hear" ${busy || !PR.tgt ? 'disabled' : ''}><span aria-hidden="true">▶</span>Dengar asli</button>${PR.r ? `<button class="cbtn" data-pr="mine" ${busy ? 'disabled' : ''}><span aria-hidden="true">▶</span>Dengar punyaku</button>` : ''}<button class="cbtn" data-pr="next" ${busy ? 'disabled' : ''}><span aria-hidden="true">⟳</span>Suara lain</button></div></div>
+    ${PR.st === 'score' ? '<p style="font-weight:800">Menilai…</p>' : ''}${PR.msg ? `<p class="err">${esc(PR.msg)}</p>` : ''}
+    ${PR.r && PR.js && !busy ? `<div class="prres"><div class="prtot"><b>${tot}</b><span>${PR.prev == null ? 'dari 100' : tot > PR.prev ? `Naik dari ${PR.prev}!` : `Terbaikmu ${top}`}</span></div>${PR.r.silent ? '' : prPlot(PR.r)}<p class="prtip">${esc(prTip(PR.r))}</p>${judgeDesk(PR.js, 3)}</div>` : ''}`;
+}
+async function prRec() {
+  if (PR.st !== 'idle' || !PR.tgt) return;
+  audio(); PR.msg = ''; PR.st = 'count'; const seq = PR.seq, live = () => seq === PR.seq && screen === 'practice';
+  if (!(await getMic())) { PR.st = 'idle'; PR.msg = 'Latihan butuh mikrofon. Izinkan akses mic saat browser bertanya.'; prDraw(); return; }
+  if (playing) try { playing.stop(); } catch (e) {}
+  prDraw();
+  for (const n of [3, 2, 1]) { if (!live()) return; const el = $('#prcount'); if (el) el.textContent = n; blip(660, 0.09); await sleep(600); }
+  blip(990, 0.22, 'triangle', 0.25); await sleep(200); if (!live()) return;
+  PR.st = 'rec'; PR.stop = false; prDraw();
+  const c = audio(), rec = new MediaRecorder(stream), chunks = [], src = c.createMediaStreamSource(stream), an = c.createAnalyser(); an.fftSize = 1024; src.connect(an);
+  rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => { rec.onstop = r; }), buf = new Float32Array(an.fftSize), t0 = performance.now(), maxT = PR.tgt.dur + 2.5;
+  rec.start();
+  await new Promise(res => { const tick = () => {
+    const el = (performance.now() - t0) / 1000; an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v;
+    const rb = $('#pracbox .recbtn.live'); if (rb) { rb.style.setProperty('--lv', Math.min(1, Math.sqrt(s / buf.length) * 4).toFixed(2)); rb.style.setProperty('--p', Math.min(1, el / maxT).toFixed(3)); }
+    if (el >= maxT || !live() || (PR.stop && el > 0.4)) return res(); requestAnimationFrame(tick); }; tick(); });
+  rec.stop(); await done; src.disconnect(); if (!live()) return;
+  PR.st = 'score'; prDraw(); await sleep(30);
+  try {
+    PR.buf = await decode(await new Blob(chunks, {type: rec.mimeType}).arrayBuffer());
+    PR.r = score(analyze(mono(PR.buf), PR.buf.sampleRate), PR.tgt);
+  } catch (e) { PR.r = {silent: true}; }
+  if (!live()) return;
+  PR.js = judgeScores(PR.r); const t = judgeTotal(PR.js); PR.prev = PR.best[PR.key]; PR.best[PR.key] = Math.max(PR.prev ?? 0, t);
+  PR.st = 'idle'; prDraw(); if (t >= 70) crowdSound('cheer'); else ding();
+  $('#pracbox .prres')?.scrollIntoView({block: 'nearest', behavior: reduceMo() ? 'auto' : 'smooth'});
+}
+function prOpen() { if (PR.key == null) prPick(); else { if (PR.st !== 'load') PR.st = 'idle'; prDraw(); } }
+function prLeave() { PR.stop = true; if (['count', 'rec', 'score'].includes(PR.st)) { PR.seq++; PR.st = 'idle'; } }
+$('#pracp').addEventListener('click', e => {
+  const k = e.target.closest('[data-pr]')?.dataset.pr; if (!k) return; audio();
+  if (k === 'rec') prRec(); else if (k === 'stop') PR.stop = true; else if (k === 'next') prPick();
+  else if (k === 'hear' && PR.src) playBuf(PR.src, 1, CLIP_MAX + 0.5); else if (k === 'mine' && PR.buf) playBuf(PR.buf);
+});
+
 // ---------- menu navigation ----------
 let screen = 'menu';
 function go(to) {
   screen = to;
-  $('#menu').hidden = to !== 'menu'; $('#joinp').hidden = to !== 'join'; $('#createp').hidden = to !== 'create';
+  $('#menu').hidden = to !== 'menu'; $('#joinp').hidden = to !== 'join'; $('#createp').hidden = to !== 'create'; $('#pracp').hidden = to !== 'practice';
+  if (to === 'practice') prOpen(); else prLeave();
   if (to === 'create') { $('#createname').value = $('#myname').value; renderCreate(); } $('#skinp').hidden = to !== 'skins'; $('#setp').hidden = to !== 'settings';
   if (to !== 'settings') stopMicTest();
   window.__stageMode = to; window.Stage3D?.mode(to); document.body.dataset.screen = to;
@@ -2951,12 +3218,12 @@ let micTest = null;
 const JUDGES = [
   {name: 'Bu Nada', role: 'Nada', col: '#8a5cf6'},
   {name: 'Pak Ketuk', role: 'Irama', col: '#14a3a3'},
-  {name: 'Kak Heboh', role: 'Gaya', col: '#ff3d7f'}
+  {name: 'Kak Heboh', role: 'Suara', col: '#ff3d7f'}
 ];
 const JLINES = [
   [['Nadanya nyasar…', 'Fals berat!'], ['Agak fals dikit.', 'Hampir pas!'], ['Nadanya pas banget!', 'Merdu!']],
   [['Iramanya kacau!', 'Temponya ke mana?'], ['Tempo lumayan.', 'Agak meleset.'], ['Temponya rapi!', 'Pas di ketukan!']],
-  [['Hmm… next!', 'Aku bingung.'], ['Boleh lah!', 'Ada usaha!'], ['SUPERSTAR!', 'Aku merinding!']]
+  [['Itu suara apa?!', 'Beda jauh, bestie!'], ['Mirip dikit lah!', 'Ada usaha!'], ['Mirip banget!', 'Aku merinding!']]
 ];
 const JSCENE = [
   [['Aktingnya kaku…', 'Kurang ngena.'], ['Lumayan kompak!', 'Ada momennya!'], ['Aktingnya dapet!', 'Bikin terharu!']],
@@ -2967,7 +3234,7 @@ const pickLine = (tbl, j, s) => { const pool = tbl[j][s >= 8 ? 2 : s >= 5 ? 1 : 
 const clampJ = v => Math.max(1, Math.min(10, Math.round(v)));
 function judgeScores(r) {
   if (!r || r.silent) return [{s: 0, c: '…'}, {s: 0, c: '…'}, {s: 0, c: 'Nggak kedengeran!'}];
-  const a = clampJ(r.melody / 10 + 0.3), b = clampJ(r.rhythm / 10 + 0.3), w = clampJ(r.total / 10 + Math.random() * 3 - 1);
+  const a = clampJ(r.melody / 10 + 0.3), b = clampJ(r.rhythm / 10 + 0.3), w = clampJ(r.timbre / 10 + 0.3);
   let cb = pickLine(JLINES, 1, b);
   if (r.ratio > 1.35) cb = 'Kelamaan!'; else if (r.ratio < 0.72) cb = 'Kecepetan!';
   return [{s: a, c: pickLine(JLINES, 0, a)}, {s: b, c: cb}, {s: w, c: pickLine(JLINES, 2, w)}];
@@ -3314,9 +3581,13 @@ $('#roomtag').addEventListener('click', e => {
   if (!S) return; const t = e.currentTarget, link = location.href.split('#')[0] + '#' + S.code;
   navigator.clipboard?.writeText(link).then(() => { t.classList.add('copied'); setTimeout(() => t.classList.remove('copied'), 1600); }, () => {});
 });
-$('#exit').addEventListener('click', () => { leaving = true; location.href = location.pathname + location.search; });
+$('#exit').addEventListener('click', async () => { leaving = true; if (isHost) { for (const c of conns.values()) if (c.open) c.send({t: 'bye'}); dropRoom(); await sleep(250); } location.href = location.pathname + location.search; });
 if (/^#[A-Za-z]{4}$/.test(location.hash)) { $('#joincode').value = location.hash.slice(1).toUpperCase(); go('join'); }
 $('#createbtn').addEventListener('click', createRoom);
+$('#resume').addEventListener('click', resumeRoom);
+function resumeLabel() { const d = savedRoom(), b = $('#resume'); b.hidden = !d; if (d) { b.querySelector('b').textContent = 'Lanjutkan ruangan ' + d.S.code; b.querySelector('small').textContent = `Ronde ${d.S.round + 1} dari ${d.S.nr}, ${d.S.players.length} pemain`; } }
+resumeLabel();
+try { if (sessionStorage.getItem('pp-taken')) { sessionStorage.removeItem('pp-taken'); homeErr('Ruangan ini dilanjutkan temanmu saat HP-mu terputus. Tekan Gabung, skormu masih ada.'); } } catch (e) {}
 $('#createname').addEventListener('input', () => { $('#myname').value = $('#createname').value; });
 $('#createp').addEventListener('click', e => { audio(); setClick(e, CFG, cfgChanged); });
 $('#createp').addEventListener('change', e => setChange(e, CFG, cfgChanged));
@@ -3326,6 +3597,7 @@ $('#room').addEventListener('click', e => {
   const id = e.target.closest('button')?.id || e.target.id; audio();
   if (id === 'copylink') { const link = location.href.split('#')[0] + '#' + S.code; navigator.clipboard?.writeText(link).then(() => { e.target.textContent = 'Tersalin!'; }, () => { e.target.textContent = 'Salin manual dari teks di atas'; }); }
   else if (id === 'startgame' && isHost && S.players.length) { S.round = 0; S.order = []; famDeck = []; startRound(); }
+  else if (id === 'carryon' && isHost && S.phase === 'pause') startRound();
   else if (id === 'hearorig') hearTarget();
   else if (e.target.closest('[data-card]') && S.phase === 'make' && S.maker === me) { e.target.closest('.cards').querySelectorAll('button').forEach(b => b.disabled = true); sendHost({t: 'pick', i: +e.target.closest('[data-card]').dataset.card}); }
   else if (e.target.closest('[data-cardplay]')) clipFor('__card' + e.target.closest('[data-cardplay]').dataset.cardplay).then(b => { if (b) playBuf(b, 1, CLIP_MAX + 0.5); });
@@ -3349,7 +3621,7 @@ $('#room').addEventListener('change', e => { if (isHost && S.phase === 'lobby') 
 $('#room').addEventListener('toggle', e => { if (e.target.classList?.contains('roomset')) setOpen = e.target.open; }, true);
 function roomCfgChanged() { Object.assign(CFG, {mode: S.mode, nr: S.nr, recTime: S.recTime, audioAll: S.audioAll, src: S.src, tw: S.tw}); saveCfg(); pushState(); renderPanel(true); }
 window.addEventListener('resize', () => { if (S) { renderStage(); drawWheel(); } });
-window.addEventListener('beforeunload', e => { if (isHost && S && S.phase !== 'lobby') { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('beforeunload', e => { if (!leaving && isHost && S && S.phase !== 'lobby') { e.preventDefault(); e.returnValue = ''; } });
 renderStage();
 libLoad(); vlibLoad();
 // curtains part once the page has its fonts (or after a moment either way)
@@ -4432,7 +4704,7 @@ function podiumFrame() {
 const JUDGE_DEF = [
   {name: 'Bu Nada', role: 'Nada', style: 'plush', c: {shirt: '#8a5cf6', pants: '#3b2a5c', shoe: '#ffd23f', skin: '#f2c29b'}, p: {height: 0.95, girth: 1.05, head: 1.12}, hair: '#5b2c8a', col: '#8a5cf6'},
   {name: 'Pak Ketuk', role: 'Irama', style: 'clay', c: {shirt: '#14a3a3', pants: '#26304f', shoe: '#e4573d', skin: '#c98b5e'}, p: {height: 1.02, girth: 1.4, belly: 0.9, head: 1.0}, hair: null, col: '#14a3a3'},
-  {name: 'Kak Heboh', role: 'Gaya', style: 'vinyl', c: {shirt: '#ff3d7f', pants: '#fffaf0', shoe: '#ff3d7f', skin: '#f7c9a8'}, p: {height: 1.1, girth: 0.85, head: 1.05}, hair: '#ff3d7f', col: '#ff3d7f'}
+  {name: 'Kak Heboh', role: 'Suara', style: 'vinyl', c: {shirt: '#ff3d7f', pants: '#fffaf0', shoe: '#ff3d7f', skin: '#f7c9a8'}, p: {height: 1.1, girth: 0.85, head: 1.05}, hair: '#ff3d7f', col: '#ff3d7f'}
 ];
 const JX = 0, JZ = 4.5, JR = Math.PI, PIT = -0.9;
 function judgeFace(i) {

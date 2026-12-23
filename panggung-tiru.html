@@ -367,7 +367,7 @@ body.inmenu .sheet{color-scheme:light}
 .aw.new{animation:prise .6s cubic-bezier(.3,1.4,.5,1) both}
 .aw>span{font-size:30px;line-height:1}.aw div{display:grid;gap:2px;min-width:0}.aw b{font:400 16px/1.1 var(--f-head);color:#b3122e}.aw i{font-style:normal;font-weight:800;color:#1b1712}.aw small{color:#5e513a;font-size:12px}
 .introcard.orig{border-color:#2fd1c4;box-shadow:0 0 0 4px #1b1712,0 10px 0 #0006,0 0 40px #2fd1c466}.introcard.orig b{text-shadow:0 3px 0 #00898a}
-.stage.introfx::after{content:'';position:absolute;inset:0;z-index:8;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#0009 75%);animation:introdim 1.5s ease-out both}
+.stage.introfx::after{content:'';position:absolute;inset:0;width:auto!important;height:auto!important;z-index:8;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 30%,#0009 75%);animation:introdim 1.5s ease-out both}
 @keyframes introdim{0%,100%{opacity:0}20%,80%{opacity:1}}
 #rejoin{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:200;display:grid;gap:2px;justify-items:center;padding:10px 18px;border-radius:14px;background:#1b1712;color:#fff6dc;border:3px solid #ffd23f;box-shadow:0 6px 0 #0006;font-family:var(--f-ui)}#rejoin b{font:400 18px/1.1 var(--f-head);color:#ffd23f}#rejoin small{font-size:12px;opacity:.85}#rejoin[hidden]{display:none}
 #reactbar button small{font:600 9px/1 var(--f-ui);color:#ffd23f;letter-spacing:.02em;white-space:nowrap}
@@ -2682,6 +2682,8 @@ function renderPanel(force) {
   const key = [ph, isHost, S.round, S.mode, !!S.fInfo, S.listenStep, myRec.state, S.wheel?.seq, S.wheel?.done, S.show?.i, S.show?.step, S.show?.jn, S.vote ? [S.vote.n, !!S.vote.win, myVote.id].join(',') : '', S.vs ? S.vs.id + vidPct() + S.show?.step : '', S.fin ? [S.fin.reveal, S.fin.step, S.fin.awards.filter(a => a.shown).length, S.fin.done].join(',') : '', S.double, ['lobby', 'show', 'final', 'wheel', 'recap', 'cast'].includes(ph) ? JSON.stringify(S.players.map(p => [p.name, p.total, p.online, p.score, p.note])) : '', ph === 'lobby' ? [S.nr, S.recTime, S.audioAll, S.src, S.nlib, isHost ? libVer + libMsg : ''] : ''].join('|');
   if (!force && key === panelKey) return;
   panelKey = key;
+  // phases you mostly watch get a taller stage on phones, and each new phase starts at the top of its panel
+  if (renderPanel.ph !== ph) { renderPanel.ph = ph; document.body.toggleAttribute('data-watch', ['round', 'listen', 'show', 'collect', 'vwatch', 'final'].includes(ph)); document.querySelector('main').scrollTop = 0; if (window.scrollY > 0) window.scrollTo({top: 0}); }
   const board = () => { const L = S.players.slice().sort((a, b) => b.total - a.total), top = L[0]?.total || 0; return `<ol class="board">${L.map((p, i) => `<li data-pid="${esc(p.id)}" class="${i === 0 && top > 0 ? 'lead' : ''}${p.id === me ? ' me' : ''}${p.online === false ? ' gone' : ''}"><i class="rk" aria-hidden="true">${i + 1}</i><span class="nm"><i class="chip" style="background:${p.look?.c?.shirt || '#ff3d7f'}"></i>${esc(p.name)}${p.id === me ? '<small> kamu</small>' : ''}</span><span class="r">${p.score != null ? '+' + p.score : ''}</span><b>${p.total}</b>${p.note ? `<em>${esc(p.note)}</em>` : ''}</li>`).join('')}</ol>`; };
   const recUI = (st, hearLabel) => {
     const hear = hearLabel ? `<button id="hearorig" class="cbtn"><span aria-hidden="true">▶</span>${hearLabel}</button>` : '';
@@ -2701,7 +2703,7 @@ function renderPanel(force) {
     const link = location.href.split('#')[0] + '#' + S.code;
     h = `<div class="grid2"><div><h2>Kode ruangan</h2><div class="code" title="${esc(link)}">${esc(S.code)}</div>
       <div class="row" style="margin-top:16px"><button id="copylink">Salin tautan</button></div></div>
-      <div><h3 style="font-size:24px">Pemain ${S.players.length}/8</h3>${board()}
+      <div><h3 style="font-size:24px;margin:14px 0 10px">Pemain ${S.players.length}/8</h3>${board()}
       ${summary()}` +
       (isHost ? `<button class="go" id="startgame" style="min-height:58px;font-size:21px">Mulai permainan</button>` : `<p style="font-weight:800;margin-top:14px">Menunggu host…</p>`) + `</div></div>` +
       (isHost ? `<details class="roomset" ${setOpen ? 'open' : ''}><summary>Pengaturan</summary>${setUI(S)}</details>` : '');
@@ -2742,7 +2744,7 @@ function renderPanel(force) {
   } else if (ph === 'vote') {
     const V = S.vote, mv = myVote.r === S.round ? myVote.id : null, look = id => S.players.find(p => p.id === id)?.look?.c?.shirt || '#ff3d7f';
     if (V.win) h = V.win.length ? `<h2>Paling lucu: ${V.win.map(id => esc(nameOf(id))).join(' & ')}</h2><p style="font-weight:800">+${VOTE_BONUS} poin dari penonton</p>${board()}` : `<h2>Tidak ada yang memilih</h2>${board()}`;
-    else h = `<h2>Siapa paling lucu?</h2><p>Pilih satu. Yang paling banyak dipilih dapat +${VOTE_BONUS}.</p><div class="timer"><i class="vt" style="animation-duration:${Math.max(0, S.remain || 0)}ms"></i></div><div class="votes">${V.cands.map(id => `<button class="vbtn${mv === id ? ' on' : ''}" data-vote="${esc(id)}" ${id === me ? 'disabled' : ''}><i class="chip" style="background:${look(id)}"></i>${esc(nameOf(id))}${id === me ? ' (kamu)' : mv === id ? ' ✓' : ''}</button>`).join('')}</div><p class="small" style="font-weight:700">${V.n} dari ${V.of} sudah memilih</p>`;
+    else h = `<h2>Siapa paling lucu?</h2><p>Pilih satu. Yang paling banyak dipilih dapat +${VOTE_BONUS}.</p><div class="timer"><i class="vt" style="animation-duration:${VOTE_T}s;animation-delay:${Math.min(0, localDeadline - Date.now() - VOTE_T * 1000)}ms"></i></div><div class="votes">${V.cands.map(id => `<button class="vbtn${mv === id ? ' on' : ''}" data-vote="${esc(id)}" ${id === me ? 'disabled' : ''}><i class="chip" style="background:${look(id)}"></i>${esc(nameOf(id))}${id === me ? ' (kamu)' : mv === id ? ' ✓' : ''}</button>`).join('')}</div><p class="small" style="font-weight:700">${V.n} dari ${V.of} sudah memilih</p>`;
   } else if (ph === 'round') {
     h = `<h2>${S.double ? 'Ronde terakhir: poin ganda!' : `Ronde ${S.round + 1} dari ${S.nr}`}</h2>${board()}`;
   } else if (ph === 'show') {
@@ -3411,7 +3413,7 @@ function buildCharacter(P, st, C, headTex, fitId) {
   if (fit) dress(fit, {st, C, body, headG, arms, hr, mesh, g, zs, tb, ys, T, hipY, neckY, sx, sy, legL, badge});
   const top = headG.position.y + hr * (fit && /chef|penyihir|satpam|batik/.test(fit) ? 2.5 : 1.84);
   const out = {root, body, arms, headG, top, legs, pixel: st === 'pixel'};
-  if (out.pixel) pixelBody(out, headM, !!headTex);
+  if (out.pixel) pixelBody(out, headM, !!headTex, C.skin);
   return out;
 }
 
@@ -3715,7 +3717,7 @@ function voxelize(group, stop, keep) {
   group.updateMatrixWorld(true);
   const inv = group.matrixWorld.clone().invert(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), hsl = new THREE.Color();
   const P = [0, 1, 2].map(() => new THREE.Vector3()), N = [0, 1, 2].map(() => new THREE.Vector3()), cells = new Map(), inset = VOX * 0.36;
-  for (const m of list) {
+  for (const [src, m] of list.entries()) {
     M4.multiplyMatrices(inv, m.matrixWorld); N3.getNormalMatrix(M4);
     const g = m.geometry, pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv, ix = g.index, cnt = ix ? ix.count : pos.count, mt = m.material;
     const glow = mt.emissive && mt.emissiveIntensity > 0.5 && mt.emissive.getHex() ? 1 : 0, base = hsl.copy(glow ? mt.emissive : mt.color).getHex();
@@ -3728,7 +3730,7 @@ function voxelize(group, stop, keep) {
         const b = i / n, c = j / n, a = 1 - b - c, q = ax => Math.floor((P[0][ax] * a + P[1][ax] * b + P[2][ax] * c - (N[0][ax] * a + N[1][ax] * b + N[2][ax] * c) * inset) / VOX);
         const x = q('x'), y = q('y'), z = q('z');
         const col = tex && uv ? texAt(tex, uv.getX(id[0]) * a + uv.getX(id[1]) * b + uv.getX(id[2]) * c, uv.getY(id[0]) * a + uv.getY(id[1]) * b + uv.getY(id[2]) * c) || flat : flat;
-        cells.set((x + 512) * 1048576 + (y + 512) * 1024 + z + 512, {x, y, z, col, glow});
+        cells.set((x + 512) * 1048576 + (y + 512) * 1024 + z + 512, {x, y, z, col, glow, src});
       }
     }
   }
@@ -3755,23 +3757,43 @@ function voxelize(group, stop, keep) {
     const o = new THREE.Mesh(g, glow ? new THREE.MeshBasicMaterial({vertexColors: true, map: voxMap(), toneMapped: false}) : new THREE.MeshStandardMaterial({vertexColors: true, map: voxMap(), roughness: 1}));
     o.castShadow = !glow; o.userData.vox = true; group.add(o);
   }
+  return cells;
 }
-function pixelBody(ch, headM, photo) {
+// eyes and a mouth out of the same squares, laid on the front of the blocky head
+function pixelFace(headG, cells, hr) {
+  const front = (x, y) => { let z = null; for (const v of cells.values()) if (v.src === 0 && v.x === x && v.y === y && (z === null || v.z > z)) z = v.z; return z; };
+  const R = Math.max(4, Math.round(hr / VOX)), cy = Math.floor(hr * 0.92 / VOX), ex = Math.max(2, Math.round(R * 0.5));
+  const part = (list, hex) => { const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color: hex}); for (const [x, y, h = 1] of list) { const z = front(x, y); if (z === null) continue; const q = new THREE.Mesh(new THREE.BoxGeometry(VOX, VOX * h, 0.03), m); q.position.set((x + 0.5) * VOX, (y + h / 2) * VOX, (z + 1) * VOX + 0.012); g.add(q); } headG.add(g); return g; };
+  const face = {
+    eyes: part([[-ex - 1, cy, 2], [ex, cy, 2]], '#1b1712'), shut: part([[-ex - 1, cy], [ex, cy]], '#7a4a34'),
+    smile: part([[-2, cy - 2], [-1, cy - 3], [0, cy - 3], [1, cy - 2]], '#7a1f2b'), open: part([[-1, cy - 3], [0, cy - 3], [-1, cy - 2], [0, cy - 2]], '#5a0f1c'),
+    seed: Math.random() * 5
+  };
+  part([[-ex - 2, cy - 1], [ex + 1, cy - 1]], '#ff8f8f');
+  face.shut.visible = face.open.visible = false;
+  return face;
+}
+function pixelBody(ch, headM, photo, skin) {
   const {body, legs, arms, headG} = ch, movers = new Set([headG]);
   for (const l of legs) movers.add(l.pivot);
   for (const a of arms) { movers.add(a.pivot); movers.add(a.elbow); if (a.mic) movers.add(a.mic); }
   const none = new Set();
   // a head picture stays sharp so the face is still recognisable; the blank head turns blocky too
-  let blank = null; if (!photo) { blank = headM.clone(); blank.geometry = headM.geometry.clone(); blank.material = headM.material.clone(); headG.add(blank); headM.visible = false; headG.children.unshift(headG.children.pop()); headG.children.sort((a, b) => (b === headM) - (a === headM)); }
-  voxelize(headG, none, new Set([headM]));
+  let blank = null; if (!photo) { blank = headM.clone(); blank.geometry = headM.geometry.clone(); blank.material = headM.material.clone(); blank.material.color.set(skin); headG.add(blank); headM.visible = false; headG.children.unshift(headG.children.pop()); headG.children.sort((a, b) => (b === headM) - (a === headM)); }
+  const hc = voxelize(headG, none, new Set([headM]));
+  if (!photo && hc) ch.face = pixelFace(headG, hc, headM.geometry.parameters.radius);
   for (const a of arms) { if (a.mic) voxelize(a.mic, none, none); voxelize(a.elbow, movers, none); voxelize(a.pivot, movers, none); }
   for (const l of legs) voxelize(l.pivot, movers, none);
   voxelize(body, movers, none);
 }
 // old sprites had few frames: joints click between fixed angles instead of gliding
 const SNAP = 0.2, snapA = v => Math.round(v / SNAP) * SNAP;
-function pixelPose(ch) {
+function pixelPose(ch, talk = 0) {
   if (!ch.pixel) return;
+  if (ch.face) {
+    const t = performance.now() / 1000 + ch.face.seed, blink = t % 3.6 < 0.14, open = talk > 0.25 && Math.floor(t * 8) % 2 === 0;
+    ch.face.eyes.visible = !blink; ch.face.shut.visible = blink; ch.face.open.visible = open; ch.face.smile.visible = !open;
+  }
   const s = r => r.set(snapA(r.x), snapA(r.y), snapA(r.z));
   for (const a of ch.arms) { s(a.pivot.rotation); s(a.elbow.rotation); }
   for (const l of ch.legs) s(l.pivot.rotation);
@@ -4103,7 +4125,7 @@ function frame(now) {
     ch.body.rotation.z = moving ? Math.sin(t * 5.5) * 0.04 * singT : 0;
     ch.headG.rotation.x = moving ? Math.sin(t * 11) * 0.09 * singT : 0;
     ch.headG.rotation.z = moving ? Math.sin(t * 5.5 + 1) * 0.05 * singT : 0;
-    pixelPose(ch);
+    pixelPose(ch, singT);
   }
   animTheatre(t, dt, moving);
   placeCamera();
@@ -4648,7 +4670,7 @@ function roomFrame(t, dt, moving) {
     ch.headG.rotation.y = F?.k === 'look' ? F.dir * 0.65 * fw : 0;
     ch.body.rotation.y = F?.k === 'look' ? F.dir * 0.18 * fw : 0;
     reactPose(a, moving);
-    pixelPose(ch);
+    pixelPose(ch, a.sing);
     // name tag and badge follow the character
     if (a.el) {
       const top = a.y + ch.top * root.scale.y + 0.05;
@@ -4975,6 +4997,44 @@ body.inroom{background:#1a0d09 radial-gradient(ellipse at 50% 0,#4a1420,#1a0d09 
 #bg3d{background:radial-gradient(ellipse 40% 34% at 50% 66%,#ff9e6b33,#0000 70%),repeating-conic-gradient(from -90deg at 50% 72%,#ffd23f14 0 4deg,#0000 4deg 9deg),repeating-linear-gradient(90deg,#8f0f25 0 26px,#6d0b1c 26px 40px,#a3142c 40px 56px)}
 #bg3d::after{content:"";position:absolute;left:0;right:0;bottom:0;height:28%;background:linear-gradient(#0000,#0006),repeating-linear-gradient(90deg,#a66a35 0 70px,#8f5a2b 70px 74px);border-top:6px solid #5a3415;pointer-events:none}
 #bg3d:has(canvas)::after{display:none}
+
+/* ---------- the room always fits one screen: stage and controls are both visible ---------- */
+#sign small{display:table;margin:8px auto 0;padding:3px 14px 4px;border-radius:999px;background:#1b0a0ed9}
+.pwrap .votes .vbtn{min-width:0}
+@media (min-width:900px),(orientation:landscape) and (min-width:640px) and (max-height:560px){
+  body.inroom{height:100vh;height:100dvh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,34vw,470px);grid-template-rows:auto minmax(0,1fr)}
+  body.inroom>header{grid-area:1/1/2/3;z-index:8}
+  body.inroom>.stage{grid-area:2/1/3/2;height:100%;border-bottom:0}
+  body.inroom>main{grid-area:2/2/3/3;width:100%;min-width:0;margin:0;padding:26px 14px 16px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffd23f88 #0000;border-left:3px solid #ffd23f;background:#1a0d09cc}
+  body.inroom.reacting main{padding-bottom:16px}
+  body.inroom #room{margin-top:0;min-height:100%;padding:24px 22px 26px}
+  body.inroom #room h2{font-size:clamp(26px,2.5vw,36px)}
+  .pwrap,.pwrap.ph-lobby{max-width:none}
+  body.inroom #reactbar{right:auto;left:10px;bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column;gap:0;border-radius:18px}
+  .stage.recon::before{left:auto;right:14px}
+  .board li{grid-template-columns:34px minmax(0,1fr) auto auto;gap:8px}
+  .podium{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #vidl video{max-height:58vh}
+  #vidl{top:55%}body.inroom.reacting #vidl{width:min(calc(100% - 156px),820px)}
+}
+@media (orientation:landscape) and (min-width:640px) and (max-height:560px){
+  header{padding-top:6px;padding-bottom:12px}#sign{top:14px;font-size:22px}
+  body.inroom #reactbar{display:grid;grid-template-columns:1fr 1fr}body.inroom #reactbar[hidden]{display:none}#reactbar button{min-height:42px;min-width:42px}#reactbar button small{display:none}
+  body.inroom #room{padding:16px 14px}.pwrap .console{gap:20px;margin-top:10px}.pwrap .recbtn{width:88px}.pwrap .recbtn svg{width:28px;height:28px}.pwrap .recbtn .rb-lbl{font-size:15px}.pwrap .cbtn{padding:0 12px;font-size:14px;white-space:nowrap}
+  .introcard{padding:8px 16px 10px}.introcard b,.introcard.final b,.introcard.champ b{font-size:22px}
+}
+
+@media (max-width:899px) and (min-height:561px),(max-width:639px){
+  body.inroom>.stage{position:sticky;top:0;z-index:5;height:clamp(230px,38vh,400px);height:clamp(230px,38dvh,400px);border-bottom:4px solid #ffd23f;transition:height .35s}
+  body.inroom[data-watch]>.stage{height:clamp(260px,54vh,560px);height:clamp(260px,54dvh,560px)}
+  body.inroom #room{margin-top:16px}
+  #sign{top:12px;left:4%;right:4%}
+  #vidl video{max-height:34vh}
+}
+@media (min-width:640px) and (max-width:899px) and (min-height:900px){
+  body.inroom>.stage{height:50vh;height:50dvh}body.inroom[data-watch]>.stage{height:62vh;height:62dvh}
+}
+.pwrap.ph-final>.row{position:sticky;bottom:0;z-index:2;margin:0 -6px;padding:10px 6px;background:linear-gradient(#fbf3e300,#fbf3e3 14px)}
 /* the countdown */
 .timer{position:relative;height:34px;border-radius:12px;border:3px solid #1b1712;background:#f1e6cf;margin:4px 0 16px;box-shadow:inset 0 3px 0 #0001}
 .timer i{background:repeating-linear-gradient(-45deg,#00a3a3 0 14px,#00898a 14px 28px);border-right:3px solid #1b1712}

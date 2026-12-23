@@ -1467,10 +1467,11 @@ function cleanLook(l) {
   const c = {}, p = {};
   for (const k of ['shirt', 'pants', 'shoe', 'skin']) if (/^#[0-9a-f]{6}$/i.test(l.c?.[k] || '')) c[k] = l.c[k];
   for (const k of ['height', 'girth', 'belly', 'shoulders', 'legLen', 'armLen', 'limb', 'head', 'shoe']) if (Number.isFinite(+l.p?.[k])) p[k] = +l.p[k];
-  return {style: ['vinyl', 'clay', 'plush'].includes(l.style) ? l.style : 'vinyl', c, p, o: OUTFIT_EMO[l.o] ? l.o : ''};
+  return {style: ['pixel', 'vinyl', 'clay', 'plush'].includes(l.style) ? l.style : 'pixel', c, p, o: OUTFIT_EMO[l.o] ? l.o : ''};
 }
 function myLook() {
-  try { return cleanLook(window.Stage3D?.costume?.() || JSON.parse(localStorage.getItem('pp-char'))); } catch (e) { return null; }
+  // same one-time move to the 8-bit body as the 3D editor makes, for phones without 3D
+  try { const d = window.Stage3D?.costume?.() || JSON.parse(localStorage.getItem('pp-char')); return cleanLook(d && !d.px ? {...d, style: 'pixel'} : d); } catch (e) { return null; }
 }
 const heads = {};
 function myHead() {
@@ -2454,8 +2455,32 @@ function submitMine() {
 // ---------- rendering ----------
 // 2D stand-in for the 3D character (used where WebGL isn't available): same colours, build and head picture
 let figN = 0;
+// the 8-bit version: the same body drawn on a coarse grid, a few squares per limb
+function figurePx(L, C, head) {
+  const U = 7, q = (k, lo, hi) => Math.min(hi, Math.max(lo, L.p[k] ?? 1)), G = q('girth', 0.6, 1.8), B = q('belly', 0, 1.6) * (L.p.belly == null ? 0 : 1);
+  const H = q('height', 0.7, 1.35), tw = Math.round(3 * G), leg = Math.max(3, Math.round(6 * q('legLen', 0.7, 1.4) * H)), tor = Math.max(5, Math.round(8 * H)), arm = Math.max(5, Math.round(7 * q('armLen', 0.7, 1.4) * H)), hr = Math.round(4 * q('head', 0.75, 1.4)), bl = B > 0.6 ? 1 : 0;
+  const snap = h => '#' + [1, 3, 5].map(i => (Math.round(parseInt(h.slice(i, i + 2), 16) / 51) * 51).toString(16).padStart(2, '0')).join('');
+  const dark = h => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * 0.72).toString(16).padStart(2, '0')).join('');
+  const total = leg + tor + 2 * hr + 3, s = Math.min(U, 224 / total), gy = 234, cx = 110, K1 = '#1b1712';
+  const R = (x, y, w, h, f) => `<rect x="${(cx + x * s).toFixed(1)}" y="${(gy - (y + h) * s).toFixed(1)}" width="${(w * s + 0.3).toFixed(1)}" height="${(h * s + 0.3).toFixed(1)}" fill="${f}"/>`;
+  const box = (x, y, w, h, f) => R(x - 0.5, y - 0.5, w + 1, h + 1, K1) + R(x, y, w, h, snap(f)) + R(x + w - 1, y, 1, h, dark(snap(f)));
+  const hip = 1 + leg, neck = hip + tor, lx = Math.max(1, Math.round(tw * 0.35)), hy = gy - (neck + 1 + hr) * s, hs = hr * s, id = 'fp' + (++figN);
+  const armAt = d => box(d > 0 ? tw : -tw - 2, neck - arm, 2, arm, C.shirt) + box(d > 0 ? tw : -tw - 2, neck - arm - 1.5, 2, 1.5, C.skin);
+  let hd = '';
+  if (head) hd = `<clipPath id="${id}"><circle cx="${cx}" cy="${hy}" r="${hs}"/></clipPath><circle cx="${cx}" cy="${hy}" r="${hs + 4}" fill="${K1}"/><image href="${head}" x="${cx - hs}" y="${hy - hs}" width="${hs * 2}" height="${hs * 2}" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`;
+  else {
+    const rows = (gr, f) => { let o = ''; for (let y = -hr; y < hr; y++) { const w = Math.round(Math.sqrt(Math.max(0, hr * hr - (y + 0.5) * (y + 0.5)))); o += R(-w - gr, neck + 1 + hr + y - gr, 2 * w + 2 * gr, 1 + 2 * gr, f); } return o; };
+    hd = rows(0.5, K1) + rows(0, snap(C.skin)) + R(-2, neck + 1 + hr, 1, 1.5, K1) + R(1, neck + 1 + hr, 1, 1.5, K1) + R(-1, neck + hr - 1, 2, 1, '#993333').replace('<rect', '<rect class="mouth"');
+  }
+  return `<svg viewBox="0 0 220 240" shape-rendering="crispEdges" aria-hidden="true"><g class="bob"><rect x="${cx - (tw + 2) * s}" y="${gy - 3}" width="${(tw + 2) * 2 * s}" height="8" fill="#0004"/>
+${box(-lx - 2, 1, 2, leg, C.pants)}${box(lx, 1, 2, leg, C.pants)}${box(-lx - 3, 0, 3, 1.6, C.shoe)}${box(lx, 0, 3, 1.6, C.shoe)}${armAt(-1)}
+${box(-1, neck - 1, 2, 2, C.skin)}${box(-tw, hip, 2 * tw, tor, C.shirt)}${bl ? box(-tw - 1, hip, 2 * tw + 2, Math.round(tor * 0.55), C.shirt) : ''}${R(-tw, hip, 2 * tw, 1, dark(snap(C.shirt)))}
+${hd}${OUTFIT_EMO[L.o] ? `<text x="${cx + hs * 0.55}" y="${hy - hs * 0.45}" font-size="${hs * 0.95}">${OUTFIT_EMO[L.o]}</text>` : ''}
+<g class="marm" style="transform-origin:${cx + (tw + 1) * s}px ${gy - (neck - 1) * s}px">${armAt(1)}<g class="mic">${box(tw + 0.5, neck - arm - 3, 1, 2, '#333333')}${box(tw, neck - arm - 4.5, 2, 1.8, '#cccccc')}</g></g></g></svg>`;
+}
 function figure(look, head) {
-  const L = cleanLook(look) || {c: {}, p: {}}, C = {shirt: '#ff3d7f', pants: '#30344f', shoe: '#ffd23f', skin: '#f2c49b', ...L.c};
+  const L = cleanLook(look) || {c: {}, p: {}, style: 'pixel'}, C = {shirt: '#ff3d7f', pants: '#30344f', shoe: '#ffd23f', skin: '#f2c49b', ...L.c};
+  if (L.style === 'pixel') return figurePx(L, C, head);
   const q = (k, lo = 0.6, hi = 1.6) => Math.min(hi, Math.max(lo, L.p[k] ?? 1));
   const H = q('height', 0.7, 1.35), G = q('girth', 0.6, 1.8), B = q('belly', 0, 1.6), HS = q('head', 0.75, 1.4), LL = q('legLen', 0.7, 1.4), AL = q('armLen', 0.7, 1.4), LM = q('limb', 0.7, 1.5);
   const cx = 110, gy = 230, hr = 30 * HS, tw = 22 * G + 5 * B;
@@ -3256,7 +3281,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 {
 const $ = s => document.querySelector(s);
-const ACCENT = {vinyl: '#2fd1c4', clay: '#6a4bc4', plush: '#7bd389'};
+const ACCENT = {pixel: '#2fd1c4', vinyl: '#2fd1c4', clay: '#6a4bc4', plush: '#7bd389'};
 // ---------- materials ----------
 const rnd = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
 const sm = t => t * t * (3 - 2 * t);
@@ -3282,6 +3307,7 @@ function bump(kind) {
 }
 function mat(hex, st, opt = {}) {
   const color = new THREE.Color(hex);
+  if (st === 'pixel') return new THREE.MeshStandardMaterial({color, roughness: 0.9});
   if (st === 'vinyl') return new THREE.MeshPhysicalMaterial({color, roughness: opt.rough ?? 0.32, clearcoat: 1, clearcoatRoughness: 0.12, metalness: opt.metal ?? 0});
   if (st === 'clay') return new THREE.MeshStandardMaterial({color, roughness: 0.88, bumpMap: bump('clay'), bumpScale: 1.4, metalness: opt.metal ?? 0});
   return new THREE.MeshPhysicalMaterial({color, roughness: 1, sheen: 1, sheenRoughness: 0.35, sheenColor: new THREE.Color('#ffffff').lerp(color, 0.4), bumpMap: bump('plush'), bumpScale: 3, metalness: opt.metal ?? 0});
@@ -3384,7 +3410,9 @@ function buildCharacter(P, st, C, headTex, fitId) {
   const headM = mesh(headGeo, headMat, 0.015); headM.position.y = hr * 0.92; headG.add(headM);
   if (fit) dress(fit, {st, C, body, headG, arms, hr, mesh, g, zs, tb, ys, T, hipY, neckY, sx, sy, legL, badge});
   const top = headG.position.y + hr * (fit && /chef|penyihir|satpam|batik/.test(fit) ? 2.5 : 1.84);
-  return {root, body, arms, headG, top, legs};
+  const out = {root, body, arms, headG, top, legs, pixel: st === 'pixel'};
+  if (out.pixel) pixelBody(out, headM, !!headTex);
+  return out;
 }
 
 
@@ -3469,10 +3497,10 @@ function dress(id, d) {
   };
   const belly = hex => add(body, new THREE.SphereGeometry(0.3, 32, 20), M(hex), V(0, tb + 0.3 * ys, 0.405 * g * zs * (1 + 0.04 * 0) - 0.05), null, [0.8 * g, 0.9 * ys, 0.36]);
   const tail = (hex, pts, r0, r1) => { const curve = new THREE.CatmullRomCurve3(pts.map(([x, y, z]) => V(x, hipY + y, backZ + z))); const geo = new THREE.TubeGeometry(curve, 32, 1, 16, false), pp = geo.attributes.position, cps = curve.getSpacedPoints(32); for (let i = 0; i < pp.count; i++) { const seg = Math.floor(i / 17), t = seg / 32, c = cps[seg], k = r0 + (r1 - r0) * t; pp.setXYZ(i, c.x + (pp.getX(i) - c.x) * k, c.y + (pp.getY(i) - c.y) * k, c.z + (pp.getZ(i) - c.z) * k); } geo.computeVertexNormals(); const o = add(body, geo, M(hex)); add(body, new THREE.SphereGeometry(r1, 14, 10), M(hex), cps[32]); return o; };
-  const cap = (hex, visor = hex) => { add(headG, new THREE.SphereGeometry(hr * 1.02, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), M(hex), V(0, hc + hr * 0.22, 0), null, [1, 0.62, 1]); add(headG, new THREE.CylinderGeometry(hr * 0.75, hr * 0.75, 0.025, 40, 1, false, -Math.PI / 2, Math.PI), M(visor), V(0, hc + hr * 0.24, hr * 0.62), [0.12, 0, 0], [1, 1, 0.75]); add(headG, new THREE.TorusGeometry(hr * 1.0, 0.02, 8, 48), M(visor), V(0, hc + hr * 0.23, 0), [Math.PI / 2, 0, 0]); };
+  const cap = (hex, visor = hex) => { add(headG, new THREE.SphereGeometry(hr * 1.02, 48, 20, 0, Math.PI * 2, 0, Math.PI / 2), M(hex), V(0, hc + hr * 0.22, 0), null, [1, 0.84, 1]); add(headG, new THREE.CylinderGeometry(hr * 0.75, hr * 0.75, 0.025, 40, 1, false, -Math.PI / 2, Math.PI), M(visor), V(0, hc + hr * 0.24, hr * 0.62), [0.12, 0, 0], [1, 1, 0.75]); add(headG, new THREE.TorusGeometry(hr * 1.0, 0.02, 8, 48), M(visor), V(0, hc + hr * 0.23, 0), [Math.PI / 2, 0, 0]); };
   const inHand = (geo, m, pos, rot) => add(lhand, geo, m, pos, rot);
   const sword = (blade, hilt, len = 0.75) => { inHand(new THREE.CylinderGeometry(0.03, 0.035, 0.2, 14), M(hilt), V(0, -0.02, 0.06)); inHand(new THREE.BoxGeometry(0.26, 0.04, 0.06), M('#d9b44a', {metal: 0.8, rough: 0.3}), V(0, -0.14, 0.06)); const b = inHand(new THREE.BoxGeometry(0.07, len, 0.018), M(blade, {metal: 0.9, rough: 0.2}), V(0, -0.16 - len / 2, 0.06)); inHand(new THREE.ConeGeometry(0.05, 0.12, 4), M(blade, {metal: 0.9, rough: 0.2}), V(0, -0.16 - len - 0.05, 0.06), [Math.PI, Math.PI / 4, 0], [1, 1, 0.26]); return b; };
-  const ears = (r, hex, inner, shape, lat = 0.95, lon = 0.55) => { for (const s of [-1, 1]) { const p = surf(r * 0.98, lat, s * lon); if (shape === 'cone') { const e = add(headG, new THREE.ConeGeometry(hr * 0.38, hr * 0.62, 4), M(hex), p, [0, 0, -s * 0.35], [1, 1, 0.55]); add(e, new THREE.ConeGeometry(hr * 0.22, hr * 0.4, 4), M(inner), V(0, -0.02, 0.05), null, [1, 1, 0.5]); } else { const e = add(headG, new THREE.SphereGeometry(hr * 0.32, 24, 16), M(hex), p, null, [1, 1, 0.6]); add(e, new THREE.SphereGeometry(hr * 0.16, 20, 12), M(inner), V(0, 0, hr * 0.12), null, [1, 1, 0.5]); } } };
+  const ears = (r, hex, inner, shape, lat = 0.95, lon = 0.55) => { for (const s of [-1, 1]) { const p = surf(r * (st === 'pixel' ? 1.17 : 0.98), lat, s * lon); if (shape === 'cone') { const e = add(headG, new THREE.ConeGeometry(hr * 0.38, hr * 0.62, 4), M(hex), p, [0, 0, -s * 0.35], [1, 1, 0.55]); add(e, new THREE.ConeGeometry(hr * 0.22, hr * 0.4, 4), M(inner), V(0, -0.02, 0.05), null, [1, 1, 0.5]); } else { const e = add(headG, new THREE.SphereGeometry(hr * 0.32, 24, 16), M(hex), p, null, [1, 1, 0.6]); add(e, new THREE.SphereGeometry(hr * 0.16, 20, 12), M(inner), V(0, 0, hr * 0.12), null, [1, 1, 0.5]); } } };
 
   switch (id) {
     case 'bakso': {
@@ -3662,6 +3690,94 @@ function dress(id, d) {
   }
 }
 
+// ---------- 8-bit look: the finished character is rebuilt out of chunky cubes in a small palette ----------
+const VOX = 0.09;
+let voxTex = null;
+function voxMap() {
+  if (voxTex) return voxTex;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 8; const g = cv.getContext('2d');
+  g.fillStyle = '#e9e9e9'; g.fillRect(0, 0, 8, 8); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 8, 1); g.fillRect(0, 0, 1, 8); g.fillStyle = '#a9a9a9'; g.fillRect(0, 7, 8, 1); g.fillRect(7, 0, 1, 8);
+  voxTex = new THREE.CanvasTexture(cv); voxTex.colorSpace = THREE.SRGBColorSpace; voxTex.magFilter = THREE.NearestFilter;
+  return voxTex;
+}
+const texPix = new WeakMap();
+function texAt(tex, u, v) {
+  const im = tex.image; if (!im?.getContext) return null;
+  let d = texPix.get(im); if (!d) texPix.set(im, d = im.getContext('2d').getImageData(0, 0, im.width, im.height));
+  const fr = x => x - Math.floor(x), x = Math.min(im.width - 1, Math.floor(fr(u * tex.repeat.x) * im.width)), y = Math.min(im.height - 1, Math.floor((1 - fr(v * tex.repeat.y)) * im.height)), i = (y * im.width + x) * 4;
+  return [d.data[i], d.data[i + 1], d.data[i + 2]];
+}
+// turns the meshes that move together with `group` into one cube mesh; `stop` groups move on their own and are left alone
+function voxelize(group, stop, keep) {
+  const list = [];
+  (function walk(o) { for (const c of o.children) { if (stop.has(c) || keep.has(c) || !c.visible) continue; if (c.isMesh && !(c.material.transparent && c.material.opacity < 0.6)) list.push(c); walk(c); } })(group);
+  if (!list.length) return;
+  group.updateMatrixWorld(true);
+  const inv = group.matrixWorld.clone().invert(), M4 = new THREE.Matrix4(), N3 = new THREE.Matrix3(), hsl = new THREE.Color();
+  const P = [0, 1, 2].map(() => new THREE.Vector3()), N = [0, 1, 2].map(() => new THREE.Vector3()), cells = new Map(), inset = VOX * 0.36;
+  for (const m of list) {
+    M4.multiplyMatrices(inv, m.matrixWorld); N3.getNormalMatrix(M4);
+    const g = m.geometry, pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv, ix = g.index, cnt = ix ? ix.count : pos.count, mt = m.material;
+    const glow = mt.emissive && mt.emissiveIntensity > 0.5 && mt.emissive.getHex() ? 1 : 0, base = hsl.copy(glow ? mt.emissive : mt.color).getHex();
+    const flat = [base >> 16 & 255, base >> 8 & 255, base & 255], tex = mt.map;
+    for (let t = 0; t < cnt; t += 3) {
+      const id = [0, 1, 2].map(k => ix ? ix.getX(t + k) : t + k);
+      id.forEach((v, k) => { P[k].fromBufferAttribute(pos, v).applyMatrix4(M4); N[k].fromBufferAttribute(nor, v).applyMatrix3(N3).normalize(); });
+      const n = Math.min(60, Math.max(1, Math.ceil(Math.max(P[0].distanceTo(P[1]), P[1].distanceTo(P[2]), P[2].distanceTo(P[0])) / (VOX * 0.45))));
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+        const b = i / n, c = j / n, a = 1 - b - c, q = ax => Math.floor((P[0][ax] * a + P[1][ax] * b + P[2][ax] * c - (N[0][ax] * a + N[1][ax] * b + N[2][ax] * c) * inset) / VOX);
+        const x = q('x'), y = q('y'), z = q('z');
+        const col = tex && uv ? texAt(tex, uv.getX(id[0]) * a + uv.getX(id[1]) * b + uv.getX(id[2]) * c, uv.getY(id[0]) * a + uv.getY(id[1]) * b + uv.getY(id[2]) * c) || flat : flat;
+        cells.set((x + 512) * 1048576 + (y + 512) * 1024 + z + 512, {x, y, z, col, glow});
+      }
+    }
+  }
+  for (const m of list) { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); }
+  const has = (x, y, z) => cells.has((x + 512) * 1048576 + (y + 512) * 1024 + z + 512);
+  // direction, then the four corners seen from outside (top-left first)
+  const F = [[1, 0, 0, [1, 1, 1], [1, 0, 1], [1, 0, 0], [1, 1, 0]], [-1, 0, 0, [0, 1, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1]], [0, 1, 0, [0, 1, 0], [0, 1, 1], [1, 1, 1], [1, 1, 0]], [0, -1, 0, [0, 0, 1], [0, 0, 0], [1, 0, 0], [1, 0, 1]], [0, 0, 1, [0, 1, 1], [0, 0, 1], [1, 0, 1], [1, 1, 1]], [0, 0, -1, [1, 1, 0], [1, 0, 0], [0, 0, 0], [0, 1, 0]]], UV = [0, 1, 0, 0, 1, 0, 1, 1];
+  for (const glow of [0, 1]) {
+    const p = [], nn = [], cc = [], uu = [], ii = [];
+    for (const v of cells.values()) {
+      if (v.glow !== glow) continue;
+      // six steps per channel, plus a checkerboard dither: the old console palette
+      const sh = (v.x + v.y + v.z) & 1 ? 0.86 : 1, k = hsl.setRGB(...v.col.map(ch => Math.round(ch / 51) * 51 / 255 * sh), THREE.SRGBColorSpace);
+      for (const [dx, dy, dz, ...cs] of F) {
+        if (has(v.x + dx, v.y + dy, v.z + dz)) continue;
+        const o = p.length / 3;
+        for (const q of cs) { p.push((v.x + q[0]) * VOX, (v.y + q[1]) * VOX, (v.z + q[2]) * VOX); nn.push(dx, dy, dz); cc.push(k.r, k.g, k.b); }
+        uu.push(...UV); ii.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      }
+    }
+    if (!ii.length) continue;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(cc, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uu, 2)); g.setIndex(ii);
+    const o = new THREE.Mesh(g, glow ? new THREE.MeshBasicMaterial({vertexColors: true, map: voxMap(), toneMapped: false}) : new THREE.MeshStandardMaterial({vertexColors: true, map: voxMap(), roughness: 1}));
+    o.castShadow = !glow; o.userData.vox = true; group.add(o);
+  }
+}
+function pixelBody(ch, headM, photo) {
+  const {body, legs, arms, headG} = ch, movers = new Set([headG]);
+  for (const l of legs) movers.add(l.pivot);
+  for (const a of arms) { movers.add(a.pivot); movers.add(a.elbow); if (a.mic) movers.add(a.mic); }
+  const none = new Set();
+  // a head picture stays sharp so the face is still recognisable; the blank head turns blocky too
+  let blank = null; if (!photo) { blank = headM.clone(); blank.geometry = headM.geometry.clone(); blank.material = headM.material.clone(); headG.add(blank); headM.visible = false; headG.children.unshift(headG.children.pop()); headG.children.sort((a, b) => (b === headM) - (a === headM)); }
+  voxelize(headG, none, new Set([headM]));
+  for (const a of arms) { if (a.mic) voxelize(a.mic, none, none); voxelize(a.elbow, movers, none); voxelize(a.pivot, movers, none); }
+  for (const l of legs) voxelize(l.pivot, movers, none);
+  voxelize(body, movers, none);
+}
+// old sprites had few frames: joints click between fixed angles instead of gliding
+const SNAP = 0.2, snapA = v => Math.round(v / SNAP) * SNAP;
+function pixelPose(ch) {
+  if (!ch.pixel) return;
+  const s = r => r.set(snapA(r.x), snapA(r.y), snapA(r.z));
+  for (const a of ch.arms) { s(a.pivot.rotation); s(a.elbow.rotation); }
+  for (const l of ch.legs) s(l.pivot.rotation);
+  s(ch.headG.rotation); s(ch.body.rotation); ch.body.scale.set(1, 1, 1);
+}
+
 // ---------- costume data (shared with the character editor) ----------
 const SLIDERS = [
   ['height', 'Tinggi badan', 0.75, 1.3], ['girth', 'Gemuk / kurus', 0.7, 1.6], ['belly', 'Perut', 0, 1],
@@ -3675,8 +3791,9 @@ const PRESETS = {
   Gempal: {height: 0.95, girth: 1.55, belly: 1, shoulders: 1.2, legLen: 0.8, armLen: 0.95, limb: 1.45, head: 1.05, shoe: 1.3},
   Kasual: {...BASE}
 };
-const STYLES = {vinyl: 'Mainan vinyl', clay: 'Plastisin', plush: 'Boneka kain'};
+const STYLES = {pixel: '8-bit', vinyl: 'Mainan vinyl', clay: 'Plastisin', plush: 'Boneka kain'};
 const PAL = {
+  pixel: {shirt: '#ff3d7f', pants: '#26304f', shoe: '#ffd23f', skin: '#f2bf98'},
   vinyl: {shirt: '#ff3d7f', pants: '#26304f', shoe: '#ffd23f', skin: '#f2bf98'},
   clay: {shirt: '#f0a92e', pants: '#2f8f8a', shoe: '#e4573d', skin: '#e3a07a'},
   plush: {shirt: '#ff7a59', pants: '#4b74c9', shoe: '#ffe08a', skin: '#f7c9a8'}
@@ -3685,8 +3802,9 @@ const PARTS = [['shirt', 'Baju'], ['pants', 'Celana'], ['shoe', 'Sepatu'], ['ski
 const clampP = p => Object.fromEntries(SLIDERS.map(([k, , a, b]) => [k, Math.min(b, Math.max(a, +(p?.[k] ?? BASE[k])))]));
 const costume = (() => {
   let d = null; try { d = JSON.parse(localStorage.getItem('pp-char')); } catch (e) {}
-  const style = STYLES[d?.style] ? d.style : 'vinyl';
-  return {p: clampP(d?.p), style, c: {...PAL[style], ...(d?.c || {})}, o: typeof d?.o === 'string' ? d.o : ''};
+  // looks saved before the 8-bit body existed move over to it once; after that the player's own choice stands
+  const style = d?.px && STYLES[d.style] ? d.style : 'pixel';
+  return {p: clampP(d?.p), style, c: {...PAL[style], ...(d?.c || {})}, o: typeof d?.o === 'string' ? d.o : '', px: 1};
 })();
 const saveCostume = () => { try { localStorage.setItem('pp-char', JSON.stringify(costume)); } catch (e) {} };
 
@@ -3985,6 +4103,7 @@ function frame(now) {
     ch.body.rotation.z = moving ? Math.sin(t * 5.5) * 0.04 * singT : 0;
     ch.headG.rotation.x = moving ? Math.sin(t * 11) * 0.09 * singT : 0;
     ch.headG.rotation.z = moving ? Math.sin(t * 5.5 + 1) * 0.05 * singT : 0;
+    pixelPose(ch);
   }
   animTheatre(t, dt, moving);
   placeCamera();
@@ -4017,7 +4136,7 @@ const actors = new Map();
 const ROOM_S = 0.8, LOOK_PARTS = ['shirt', 'pants', 'shoe', 'skin'];
 const headTexCache = new Map();
 function lookOf(l) {
-  const style = STYLES[l?.style] ? l.style : 'vinyl', c = {...PAL[style]};
+  const style = STYLES[l?.style] ? l.style : 'pixel', c = {...PAL[style]};
   for (const k of LOOK_PARTS) if (/^#[0-9a-f]{6}$/i.test(l?.c?.[k] || '')) c[k] = l.c[k];
   return {p: clampP(l?.p), style, c, o: typeof l?.o === 'string' && OUTFITS[l.o] ? l.o : ''};
 }
@@ -4253,7 +4372,7 @@ function buildJudges() {
   const sign = canvasTex(512, 128, (c, w, h) => { c.fillStyle = '#e0b64f'; c.font = '900 84px Bungee, Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('★ JURI ★', w / 2, h / 2 + 6); });
   const plate = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.4), new THREE.MeshBasicMaterial({map: sign, transparent: true})); plate.position.set(0, 0.5, 0.485); g.add(plate);
   JUDGE_DEF.forEach((d, i) => {
-    const P = clampP({...BASE, ...d.p}), ch = buildCharacter(P, d.style, {...PAL[d.style], ...d.c}, judgeFace(i));
+    const P = clampP({...BASE, ...d.p}), ch = buildCharacter(P, 'pixel', {...PAL[d.style], ...d.c}, judgeFace(i));
     ch.root.scale.setScalar(0.74); ch.root.position.set((i - 1) * 0.9, 0, -0.38); g.add(ch.root);
     const headM = ch.headG.children.find(o => o.geometry?.type === 'SphereGeometry'), hr = headM.geometry.parameters.radius, hy = headM.position.y;
     const hairM = d.hair ? mat(d.hair, d.style) : null;
@@ -4266,6 +4385,7 @@ function buildJudges() {
       const a = -0.5 + k / 8 * (Math.PI + 1), puff = new THREE.Mesh(new THREE.SphereGeometry(hr * 0.42, 18, 12), hairM);
       puff.position.set(Math.cos(a) * hr * 0.95, hy + Math.sin(a) * hr * 0.85 + hr * 0.15, -hr * 0.35 - Math.abs(Math.cos(a)) * hr * 0.1); ch.headG.add(puff);
     }
+    voxelize(ch.headG, new Set(), new Set([headM]));
     const arm = ch.arms.find(a => a.side === 1); arm.mic.visible = false;
     const pad = new THREE.Group(), stick = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 12), wood); stick.position.y = -0.2; pad.add(stick);
     const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.04, 40), new THREE.MeshStandardMaterial({color: '#fffaf0', roughness: 0.5})); disc.rotation.x = Math.PI / 2; disc.position.y = -0.62; pad.add(disc);
@@ -4367,6 +4487,7 @@ function judgeFrame(t, dt, moving) {
     ch.body.rotation.x = bx;
     ch.headG.rotation.set(hx + (moving ? Math.sin(ph * 1.3) * 0.04 : 0), hy, hz);
     ch.body.scale.y = 1 + (moving ? Math.sin(ph * 2) * 0.012 : 0);
+    pixelPose(ch);
     // overlay
     const tag = judges.tags?.[i]; if (!tag) return;
     ch.headG.getWorldPosition(VJ); VJ.y += ch.top * 0.74 - ch.headG.position.y * 0.74 + 0.15;
@@ -4527,6 +4648,7 @@ function roomFrame(t, dt, moving) {
     ch.headG.rotation.y = F?.k === 'look' ? F.dir * 0.65 * fw : 0;
     ch.body.rotation.y = F?.k === 'look' ? F.dir * 0.18 * fw : 0;
     reactPose(a, moving);
+    pixelPose(ch);
     // name tag and badge follow the character
     if (a.el) {
       const top = a.y + ch.top * root.scale.y + 0.05;
@@ -4621,7 +4743,7 @@ $('#k-presets').addEventListener('click', e => {
   } else Object.assign(costume.p, PRESETS[n]);
   syncUI(); schedule();
 });
-$('#k-styles').addEventListener('click', e => { const s = e.target.dataset.style; if (!s) return; costume.style = s; costume.c = {...PAL[s], skin: costume.c.skin}; syncUI(); schedule(); });
+$('#k-styles').addEventListener('click', e => { const s = e.target.dataset.style; if (!s) return; costume.style = s; costume.c = {...PAL[s], ...(OUTFITS[costume.o]?.c || {}), skin: costume.c.skin}; syncUI(); schedule(); });
 $('#k-colors').addEventListener('input', e => { const k = e.target.dataset.c; if (!k) return; costume.c[k] = e.target.value; schedule(); });
 $('#k-sing').addEventListener('click', () => { singManual = !singManual; syncUI(); });
 // ---------- head image: upload, paste, screen capture, drag and drop, then crop ----------

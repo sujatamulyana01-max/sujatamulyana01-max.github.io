@@ -1,5 +1,5 @@
 // Panggung Tiru: keeps the game page available offline-first-load, always fetching the newest copy when online.
-const CACHE = 'panggung-tiru-v8';
+const CACHE = 'panggung-tiru-v9';
 const PAGE = 'panggung-tiru.html';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([PAGE, 'panggung-tiru-192.png', 'panggung-tiru-512.png'])).then(() => self.skipWaiting()));

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Order and Delivery Dashboard | Sujata Mulyana</title>
+<meta name="description" content="An Excel workbook that shows why 57.3% of 62,897 orders were late, and recalculates the late share for any delivery promise.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131416'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffffff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Order and Delivery Dashboard | Sujata Mulyana">
+<meta property="og:description" content="An Excel workbook that shows why 57.3% of 62,897 orders were late, and recalculates the late share for any delivery promise.">
+<meta property="og:url" content="https://sujatamulyana01-max.github.io/order-delivery-dashboard.html">
+<meta property="og:image" content="https://sujatamulyana01-max.github.io/img/orders-1.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="interactions.js" defer></script>
+</head>
+<body class="case-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="index.html">Sujata Mulyana</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#experience">Experience</a>
+    </nav>
+    <a class="cta-small" href="#contact">Get in touch</a>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <header class="case-head">
+      <a class="back" href="index.html#projects">All projects</a>
+      <p class="kind">Excel dashboard</p>
+      <h1>Order and Delivery Dashboard</h1>
+      <div class="case-intro">
+        <div>
+          <p class="lede">57.3% of 62,897 shipped orders missed their delivery promise. This Excel workbook shows why, and recalculates the late share for any promise you type in.</p>
+          <div class="actions"><a class="button primary" href="https://sujatamulyana01-max.github.io/dashboard-order-pengiriman/web/">Try it in your browser</a><a class="button" href="https://github.com/sujatamulyana01-max/dashboard-order-pengiriman/raw/main/excel/order-delivery-dashboard.xlsx">Download the workbook</a><a class="button" href="https://github.com/sujatamulyana01-max/dashboard-order-pengiriman">Code on GitHub</a></div>
+          <p class="note">The workbook is in English. The browser version and the write-up are in Indonesian.</p>
+        </div>
+        <div>
+          <ul class="stats"><li><b>57.3%</b><span>late with today’s promises</span></li><li><b>31.6%</b><span>late after three changes</span></li><li><b>279</b><span>live formulas</span></li></ul>
+          <ul class="tags" aria-label="Tools" style="margin-top:18px"><li>Excel</li><li>Python</li><li>pandas</li><li>XlsxWriter</li></ul>
+        </div>
+      </div>
+    </header>
+    <div class="gallery reveal tint-sand">
+        <figure class="screen"><a class="image-link" href="img/orders-1.png" aria-label="Open full-size picture: Dashboard sheet: the shipping mode decides how often an order is late, the market does not"><img src="img/orders-1.png" width="1800" height="1980" loading="lazy" alt="Excel dashboard with filters for year, market and segment. 57.3 percent of orders are late: First Class 100 percent, Second Class 80 percent, Same Day 48.4 percent and Standard Class 39.8 percent, while all markets sit near 57 percent."></a><figcaption>Dashboard sheet: the shipping mode decides how often an order is late, the market does not</figcaption></figure>
+        <figure class="screen"><a class="image-link" href="img/orders-2.png" aria-label="Open full-size picture: Promise test sheet: type a new promise in the outlined cells and the late share updates"><img src="img/orders-2.png" width="1800" height="1760" loading="lazy" alt="Excel sheet where new delivery promises are typed into outlined cells. The late share, a table of steps and a chart update with them."></a><figcaption>Promise test sheet: type a new promise in the outlined cells and the late share updates</figcaption></figure>
+    </div>
+    <div class="case-body reveal">
+      <div>
+        <section>
+          <h2>What I found</h2>
+          <ul class="steps unordered"><li><span>Markets, customer segments and payment types are all late 56.5% to 57.7% of the time. Only the shipping mode makes a difference.</span></li><li><span>Almost a third of the late orders could never have been on time. First Class promises one day but always takes two, and Same Day orders placed from noon on always miss the day.</span></li><li><span>Three changes to the promises bring the late share down from 57.3% to 31.6%, without shipping anything faster.</span></li><li><span>The dataset turned out to be simulated. For Second and Standard Class, the last digit of the order number sets the delivery time in all 52,102 orders.</span></li></ul>
+        </section>
+        <section>
+          <h2>How I did it</h2>
+          <ol class="steps"><li><span>Rolled 180,519 item rows up to 65,752 orders, because an order is late, not an item.</span></li><li><span>Ran eleven data checks. Five of them looked too strange for real data, and following them up led to the formula behind the delivery times.</span></li><li><span>Built the workbook from Python with formulas instead of pasted numbers, so every filter recalculates it.</span></li><li><span>Cleared every formula result, recalculated the workbook in LibreOffice under five filter settings, and matched all 1,395 results with pandas.</span></li></ol>
+        </section>
+      </div>
+      <aside class="aside-note">
+        <h2>Reading the result honestly</h2>
+        <p>Because the data is simulated, the numbers say nothing about a real shop. What you can reuse is the workbook and the way of checking.</p><p>Late means shipped later than scheduled. The file does not record when the customer received the parcel.</p><p>The order lookup sheet needs Excel 2021 or Microsoft 365.</p>
+        <h2>About the data</h2>
+        <p>DataCo Smart Supply Chain for Big Data Analysis, Mendeley Data, licensed CC BY 4.0. Customer names, addresses and e-mails were never read.</p>
+      </aside>
+    </div>
+  </div>
+  <nav class="next wrap" aria-label="Next project">
+    <a href="food-prices.html"><span><small>Next project</small><strong>Indonesian Food Price Map</strong></span><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+  </nav>
+</main>
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Let’s talk about your data.</h2>
+      <p class="lead">I’m looking for a data analytics internship. The quickest way to reach me is a message on LinkedIn.</p>
+      <div class="actions">
+        <a class="button primary" href="https://www.linkedin.com/in/sujata-mulyana/">Message me on LinkedIn</a>
+        <a class="button" href="https://github.com/sujatamulyana01-max">See my GitHub</a>
+      </div>
+    </div>
+    <div class="credits">
+      <strong>Sujata Mulyana, 2026</strong>
+      <p>This project uses DataCo Smart Supply Chain for Big Data Analysis by Fabian Constante, Fernando Silva and António Pereira (Mendeley Data V5, <a href="https://doi.org/10.17632/8gx2fvg2k6.5">DOI 10.17632/8gx2fvg2k6.5</a>), licensed CC BY 4.0. The dataset authors do not endorse this work.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

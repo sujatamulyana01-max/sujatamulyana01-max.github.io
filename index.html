@@ -94,7 +94,7 @@
     <div class="wrap">
       <div class="block-head reveal">
         <h2>Projects</h2>
-        <p>Two ways to read the same sales records, and two machine learning projects: one you can try in your browser, one that reads sign language from a webcam.</p>
+        <p>Sales, loans, deliveries and food prices, plus two machine learning projects. Four of them you can try in your browser.</p>
       </div>
       
     <article class="project reveal">
@@ -106,6 +106,42 @@
         <p class="checked"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Item prices add up exactly to every receipt total, and 1,733 loyalty redemptions with a Rp 0 total are kept out of sales.</span></p>
         <ul class="tags" aria-label="Tools"><li>Python</li><li>pandas</li><li>Power BI</li><li>DAX</li></ul>
         <a class="more" href="food-and-beverage-sales.html">Read the case study</a>
+      </div>
+    </article>
+      
+    <article class="project reveal">
+      <a class="shot-frame tint-rose" href="bank-loan-review.html" tabindex="-1" aria-hidden="true"><img src="img/bank-cover.png" width="1216" height="887" loading="lazy" alt=""></a>
+      <div>
+        <p class="kind">SQL analysis</p>
+        <h3><a href="bank-loan-review.html">Bank Loan Review in SQL</a></h3>
+        <p class="summary">682 loans and one million transactions from a Czech bank, searched with SQL for signs that a loan will go bad. One rule catches 49 of the 76 that did.</p>
+        <p class="checked"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>The same SQL gives identical results in DuckDB and PostgreSQL, and 10,942 numbers were recalculated in pandas without a single difference.</span></p>
+        <ul class="tags" aria-label="Tools"><li>SQL</li><li>DuckDB</li><li>PostgreSQL</li><li>Python</li></ul>
+        <a class="more" href="bank-loan-review.html">Read the case study</a>
+      </div>
+    </article>
+      
+    <article class="project reveal">
+      <a class="shot-frame tint-sand" href="order-delivery-dashboard.html" tabindex="-1" aria-hidden="true"><img src="img/orders-1.png" width="1800" height="1980" loading="lazy" alt=""></a>
+      <div>
+        <p class="kind">Excel dashboard</p>
+        <h3><a href="order-delivery-dashboard.html">Order and Delivery Dashboard</a></h3>
+        <p class="summary">An Excel workbook that shows why 57.3% of 62,897 orders missed their delivery promise, and recalculates the late share for any new promise.</p>
+        <p class="checked"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>All 1,395 formula results match a separate pandas calculation. The checks also showed that the dataset is simulated, and the workbook says so.</span></p>
+        <ul class="tags" aria-label="Tools"><li>Excel</li><li>Python</li><li>pandas</li><li>XlsxWriter</li></ul>
+        <a class="more" href="order-delivery-dashboard.html">Read the case study</a>
+      </div>
+    </article>
+      
+    <article class="project reveal">
+      <a class="shot-frame tint-sky" href="food-prices.html" tabindex="-1" aria-hidden="true"><img src="img/food-cover.png" width="1216" height="876" loading="lazy" alt=""></a>
+      <div>
+        <p class="kind">Interactive map</p>
+        <h3><a href="food-prices.html">Indonesian Food Price Map</a></h3>
+        <p class="summary">Prices of eight staples in 221 markets, month by month since 2020. In Maluku and Papua they cost 22% more than the national median, and that gap has hardly changed.</p>
+        <p class="checked"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 10.4l2.6 2.6L14 7.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Two thirds of the prices in the source file are model estimates, so only surveyed prices are used. A separate SQL check matched all 1,080 results.</span></p>
+        <ul class="tags" aria-label="Tools"><li>Python</li><li>pandas</li><li>SQL</li><li>JavaScript</li></ul>
+        <a class="more" href="food-prices.html">Read the case study</a>
       </div>
     </article>
       
@@ -224,7 +260,13 @@
     </div>
     <div class="credits">
       <strong>Sujata Mulyana, 2026</strong>
-      <p>The dashboard and report projects use the Anonymous Transactional Dataset by Mychael Maoeretz Engel, Ford Lumban Gaol, Aditya Kurniawan and Widodo Budiharto (Mendeley Data V2, <a href="https://doi.org/10.17632/kcgf45y24m.2">DOI 10.17632/kcgf45y24m.2</a>), licensed CC BY 4.0. The dataset authors do not endorse this work.</p>
+      <div>
+        <p>F&amp;B Sales Analysis and the Automated Monthly Sales Report use the Anonymous Transactional Dataset by Mychael Maoeretz Engel, Ford Lumban Gaol, Aditya Kurniawan and Widodo Budiharto (Mendeley Data V2, <a href="https://doi.org/10.17632/kcgf45y24m.2">DOI 10.17632/kcgf45y24m.2</a>), licensed CC BY 4.0.</p>
+        <p>Bank Loan Review in SQL uses the Financial Data Set of the PKDD’99 Discovery Challenge, compiled by Petr Berka and Marta Sochorova (<a href="https://sorry.vse.cz/~berka/challenge/pkdd1999/berka.htm">documentation</a>).</p>
+        <p>The Order and Delivery Dashboard uses DataCo Smart Supply Chain for Big Data Analysis by Fabian Constante, Fernando Silva and António Pereira (Mendeley Data V5, <a href="https://doi.org/10.17632/8gx2fvg2k6.5">DOI 10.17632/8gx2fvg2k6.5</a>), licensed CC BY 4.0.</p>
+        <p>The Indonesian Food Price Map uses Monthly food price estimates by product and market by B. P. J. Andrée (World Bank Microdata Library, version 2026-12-14, <a href="https://doi.org/10.48529/2ZH0-JF55">DOI 10.48529/2ZH0-JF55</a>), licensed CC BY 4.0.</p>
+        <p>The dataset authors do not endorse this work.</p>
+      </div>
     </div>
   </div>
 </footer>

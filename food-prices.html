@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indonesian Food Price Map | Sujata Mulyana</title>
+<meta name="description" content="An interactive map of eight staple foods in 221 Indonesian markets since 2020, built only from surveyed prices.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131416'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffffff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Indonesian Food Price Map | Sujata Mulyana">
+<meta property="og:description" content="An interactive map of eight staple foods in 221 Indonesian markets since 2020, built only from surveyed prices.">
+<meta property="og:url" content="https://sujatamulyana01-max.github.io/food-prices.html">
+<meta property="og:image" content="https://sujatamulyana01-max.github.io/img/food-1.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="interactions.js" defer></script>
+</head>
+<body class="case-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="index.html">Sujata Mulyana</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#experience">Experience</a>
+    </nav>
+    <a class="cta-small" href="#contact">Get in touch</a>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <header class="case-head">
+      <a class="back" href="index.html#projects">All projects</a>
+      <p class="kind">Interactive map</p>
+      <h1>Indonesian Food Price Map</h1>
+      <div class="case-intro">
+        <div>
+          <p class="lede">Where do staples cost more? I mapped eight of them in 221 markets since 2020, using only prices that were actually collected at a market.</p>
+          <div class="actions"><a class="button primary" href="https://sujatamulyana01-max.github.io/pantauan-harga-pangan/web/">Open the interactive map</a><a class="button" href="https://github.com/sujatamulyana01-max/pantauan-harga-pangan">Code and write-up on GitHub</a></div>
+          <p class="note">The map and the write-up are in Indonesian.</p>
+        </div>
+        <div>
+          <ul class="stats"><li><b>+22%</b><span>Maluku and Papua, against the national median</span></li><li><b>+6.6%</b><span>chicken around Eid, on average</span></li><li><b>221</b><span>markets since January 2020</span></li></ul>
+          <ul class="tags" aria-label="Tools" style="margin-top:18px"><li>Python</li><li>pandas</li><li>SQL</li><li>JavaScript</li></ul>
+        </div>
+      </div>
+    </header>
+    <div class="gallery reveal tint-sky">
+        <figure class="screen"><a class="image-link" href="img/food-1.png" aria-label="Open full-size picture: All eight staples in November 2026, one dot per market"><img src="img/food-1.png" width="1820" height="945" loading="lazy" alt="Map of Indonesia with one dot per market. Large black dots, well above the national median, sit in Maluku and Papua. Most dots in Java are white, below the median."></a><figcaption>All eight staples in November 2026, one dot per market</figcaption></figure>
+        <figure class="screen"><a class="image-link" href="img/food-2.png" aria-label="Open full-size picture: The same gap over the past year, split by item and region"><img src="img/food-2.png" width="1600" height="1160" loading="lazy" alt="Table of price differences for eight staples in six regions. Maluku and Papua are 22 percent above the national median overall: shallots 51 percent, garlic 36 percent, eggs 27 percent and beef 3 percent."></a><figcaption>The same gap over the past year, split by item and region</figcaption></figure>
+        <figure class="screen"><a class="image-link" href="img/food-3.png" aria-label="Open full-size picture: Price changes around the six Eids that could be measured"><img src="img/food-3.png" width="1600" height="1080" loading="lazy" alt="Dot chart of price changes around Eid for eight staples. Chicken rose every time, by 6.6 percent on average. Beef rose slightly, rice stayed near zero and the other items varied."></a><figcaption>Price changes around the six Eids that could be measured</figcaption></figure>
+    </div>
+    <div class="case-body reveal">
+      <div>
+        <section>
+          <h2>What I found</h2>
+          <ul class="steps unordered"><li><span>Eight staples cost 22% more than the national median in Maluku and Papua. Shallots are 51% higher, beef only 3%.</span></li><li><span>That gap is not new. In the same markets it has stayed between 19% and 28% every year since 2020.</span></li><li><span>Chicken rose around all six Eids that could be measured, by 6.6% on average. In randomly chosen months, a rise that large turns up only 0.8% of the time.</span></li><li><span>Assuming that prices stay the same beat five other methods for forecasting up to three months ahead, with an average error of 4.1%.</span></li></ul>
+        </section>
+        <section>
+          <h2>How I did it</h2>
+          <ol class="steps"><li><span>Separated surveyed prices from model estimates. Only 32.8% of the prices in the World Bank file were collected at a market, and I used nothing else.</span></li><li><span>Divided every price by the national median for that item and month, so rice and beef can be averaged fairly.</span></li><li><span>Compared the months around Eid with the months on both sides, in the same markets, so a yearly trend is not mistaken for an Eid effect.</span></li><li><span>Picked forecasting methods on 2022 to 2024 and judged them on prices since January 2025.</span></li><li><span>Recalculated 1,080 results from the raw file with separate SQL. All of them matched.</span></li></ol>
+        </section>
+      </div>
+      <aside class="aside-note">
+        <h2>Reading the result honestly</h2>
+        <p>The data does not say why prices are higher in the east. Shipping cost is a likely reason, but it cannot be shown from here.</p><p>Six years is a short record for Eid, and the rise in chicken prices ranged from 0.7% to 11.7%.</p><p>Every item and every market counts equally, although families spend far more on rice than on garlic.</p>
+        <h2>About the data</h2>
+        <p>Monthly food price estimates by product and market, World Bank, version of 14 December 2026, licensed CC BY 4.0. Coastlines from Natural Earth.</p>
+      </aside>
+    </div>
+  </div>
+  <nav class="next wrap" aria-label="Next project">
+    <a href="monthly-sales-report.html"><span><small>Next project</small><strong>Automated Monthly Sales Report</strong></span><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+  </nav>
+</main>
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Let’s talk about your data.</h2>
+      <p class="lead">I’m looking for a data analytics internship. The quickest way to reach me is a message on LinkedIn.</p>
+      <div class="actions">
+        <a class="button primary" href="https://www.linkedin.com/in/sujata-mulyana/">Message me on LinkedIn</a>
+        <a class="button" href="https://github.com/sujatamulyana01-max">See my GitHub</a>
+      </div>
+    </div>
+    <div class="credits">
+      <strong>Sujata Mulyana, 2026</strong>
+      <p>This project uses Monthly food price estimates by product and market by B. P. J. Andrée (World Bank Microdata Library, version 2026-12-14, <a href="https://doi.org/10.48529/2ZH0-JF55">DOI 10.48529/2ZH0-JF55</a>), licensed CC BY 4.0. The dataset authors do not endorse this work.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

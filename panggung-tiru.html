@@ -1590,8 +1590,9 @@ const HAIR_FIT = ['', 'dokter', 'kerupuk', 'ninja', 'astro'];
 (() => {
   let d = null; try { d = JSON.parse(localStorage.getItem('pp-char')); } catch (e) {}
   if (d && 'h' in d) { window.PT_LOOK = d; return; }
-  const any = a => a[Math.floor(Math.random() * a.length)], r = (a, b) => +(a + Math.random() * (b - a)).toFixed(2), h = any(Object.keys(HAIRS)), hair = Math.random() < 0.7 ? HAIRCOL[Math.floor(Math.random() * 5)] : any(HAIRCOL);
-  d = d ? {...d, h, c: {...d.c, hair}} : {px: 1, style: 'pixel', o: '', h, c: {shirt: any(['#ff3d7f', '#2f8fe0', '#ff8a1f', '#14a3a3', '#8a5cf6', '#5fbf4a', '#e53935', '#ffd23f', '#f6f1e8']), pants: any(['#26304f', '#30344f', '#4a2c1a', '#5c6b7a', '#1f1f24', '#2f5f4a']), shoe: any(['#ffd23f', '#f6f1e8', '#e53935', '#1b1b1f', '#2fd1c4']), skin: any(['#ffcc99', '#ffcc99', '#cc9966', '#cc9966', '#996633']), hair}, p: {height: r(0.88, 1.14), girth: r(0.86, 1.25), belly: r(0, 0.5), shoulders: r(0.92, 1.12), legLen: r(0.86, 1.14), armLen: 1, limb: r(0.88, 1.14), head: r(0.98, 1.14), shoe: r(0.95, 1.12)}};
+  const any = a => a[Math.floor(Math.random() * a.length)], r = (a, b) => +(a + Math.random() * (b - a)).toFixed(2), h = any(Object.keys(HAIRS)), skin = d?.c?.skin || any(['#ffcc99', '#ffcc99', '#cc9966', '#cc9966', '#996633']);
+  let hair; do hair = Math.random() < 0.7 ? HAIRCOL[Math.floor(Math.random() * 5)] : any(HAIRCOL); while (hair === skin);
+  d = d ? {...d, h, c: {...d.c, hair}} : {px: 1, style: 'pixel', o: '', h, c: {shirt: any(['#ff3d7f', '#2f8fe0', '#ff8a1f', '#14a3a3', '#8a5cf6', '#5fbf4a', '#e53935', '#ffd23f', '#f6f1e8']), pants: any(['#26304f', '#30344f', '#4a2c1a', '#5c6b7a', '#1f1f24', '#2f5f4a']), shoe: any(['#ffd23f', '#f6f1e8', '#e53935', '#1b1b1f', '#2fd1c4']), skin, hair}, p: {height: r(0.88, 1.14), girth: r(0.86, 1.25), belly: r(0, 0.5), shoulders: r(0.92, 1.12), legLen: r(0.86, 1.14), armLen: 1, limb: r(0.88, 1.14), head: r(0.98, 1.14), shoe: r(0.95, 1.12)}};
   window.PT_LOOK = d; try { localStorage.setItem('pp-char', JSON.stringify(d)); } catch (e) {}
 })();
 const OUTFIT_EMO = {bakso: '🍜', satpam: '🔦', batik: '👔', pocong: '👻', parkir: '🦺', chef: '🍳', astro: '🚀', damkar: '🚒', ledeng: '🔧', dokter: '🩺', ksatria: '🛡️', penyihir: '🪄', bajak: '🏴‍☠️', ninja: '🥷', kerupuk: '⚡', dino: '🦖', kucing: '🐱', beruang: '🐻', ayam: '🐔', hiu: '🦈'};
@@ -3982,6 +3983,7 @@ window.addEventListener('resize', () => { if (S) { renderStage(); drawWheel(); }
 window.addEventListener('beforeunload', e => { if (!leaving && isHost && S && S.phase !== 'lobby') { e.preventDefault(); e.returnValue = ''; } });
 renderStage();
 libLoad(); vlibLoad();
+setTimeout(() => { if (window.Stage3D?.snap || $('.flatme')) return; const el = document.createElement('div'); el.className = 'flatme'; el.innerHTML = figure(myLook(), null); $('#bg3d').append(el); if (!$('#k-hair').children.length) $('#k-outfits').innerHTML = '<p>Mengganti kostum butuh grafis 3D, dan browser ini tidak mengizinkannya. Coba Chrome atau Safari terbaru. Permainannya tetap bisa jalan.</p>'; }, 7000);
 // curtains part once the page has its fonts (or after a moment either way)
 (() => { const el = $('#intro'); if (!el) return; const open = () => { if (el.classList.contains('open')) return; el.classList.add('open'); setTimeout(() => el.remove(), 1300); };
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.remove(); return; }
@@ -5851,6 +5853,7 @@ body.inmenu .sheet::before,body.inmenu .sheet::after{content:none}
 .mini{display:grid;justify-items:center;align-content:center;gap:3px;min-height:84px;padding:8px 4px;border:0;border-radius:12px;background:#fbf3e3;color:#1b1712;box-shadow:0 8px 20px #0009;font:400 18px/1.05 var(--f-head);transition:transform .15s}
 .mini i{font:normal 28px/1 var(--f-ui)}
 .mini:hover{transform:translateY(-3px) rotate(-1deg)}
+.flatme{position:absolute;left:60%;bottom:15%;width:min(300px,56vw);transform:translateX(-50%);z-index:1}.flatme svg{display:block;width:100%;height:auto;overflow:visible}body:not([data-screen=menu]) .flatme{left:32%}
 /* the sound card */
 .snd{border:3px solid #1b1712;border-radius:16px;overflow:hidden;background:#fff;color:#1b1712;box-shadow:0 4px 0 #1b1712;margin:0 0 14px}
 .snd-h{display:flex;align-items:center;gap:12px;padding:10px 14px}
@@ -5931,6 +5934,7 @@ body.inroom #startgame{position:sticky;bottom:calc(10px + env(safe-area-inset-bo
 #oldv{position:fixed;left:50%;top:16px;transform:translateX(-50%);z-index:320;display:grid;gap:6px;justify-items:center;width:max-content;max-width:min(92vw,400px);text-align:center;padding:14px 18px;border-radius:14px;background:#1b1712;color:#fff6dc;border:3px solid #ff3d7f;box-shadow:0 8px 24px #000a}
 #oldv b{font:400 20px/1.1 var(--f-head);color:#ffd23f}#oldv small{font-size:15px;line-height:1.35}
 @media(max-width:900px){
+  .flatme,body:not([data-screen=menu]) .flatme{left:50%;bottom:47%;width:min(230px,52vw)}body:not([data-screen=menu]) .flatme{bottom:60%}
   .coderow .qr{display:none}#qrbig{display:inline-block}
   .minis{grid-column:1/-1}.mini{min-height:66px;font-size:16px;gap:2px}.mini i{font-size:22px}
   body.inmenu #menu .ticket{min-height:66px}

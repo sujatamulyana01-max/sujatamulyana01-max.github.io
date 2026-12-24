@@ -1,5 +1,5 @@
 // Panggung Tiru: the page always comes fresh from the network when there is one; the sounds never change, so they are kept.
-const CACHE = 'panggung-tiru-v13', SOUNDS = 'panggung-tiru-suara-1';
+const CACHE = 'panggung-tiru-v14', SOUNDS = 'panggung-tiru-suara-1';
 const PAGE = 'panggung-tiru.html';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([PAGE, 'panggung-tiru-192.png', 'panggung-tiru-512.png'])).then(() => self.skipWaiting()));

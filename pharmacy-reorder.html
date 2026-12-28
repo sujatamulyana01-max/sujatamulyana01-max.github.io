@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pharmacy Reorder Planner | Sujata Mulyana</title>
+<meta name="description" content="A nightly reorder rule from three years of pharmacy records. In a replay of four months it cut empty shelf-days from 2,506 to 756.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131416'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffffff'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pharmacy Reorder Planner | Sujata Mulyana">
+<meta property="og:description" content="A nightly reorder rule from three years of pharmacy records. In a replay of four months it cut empty shelf-days from 2,506 to 756.">
+<meta property="og:url" content="https://sujatamulyana01-max.github.io/pharmacy-reorder.html">
+<meta property="og:image" content="https://sujatamulyana01-max.github.io/img/pharmacy-1.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="interactions.js" defer></script>
+</head>
+<body class="case-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="index.html">Sujata Mulyana</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html#projects">Projects</a>
+      <a href="index.html#about">About</a>
+      <a href="index.html#experience">Experience</a>
+    </nav>
+    <a class="cta-small" href="#contact">Get in touch</a>
+  </div>
+</header>
+<main id="main">
+  <div class="wrap">
+    <header class="case-head">
+      <a class="back" href="index.html#projects">All projects</a>
+      <p class="kind">Inventory analysis</p>
+      <h1>Pharmacy Reorder Planner</h1>
+      <div class="case-intro">
+        <div>
+          <p class="lede">What should a pharmacy order tonight? I used three years of real sales and stock records from a pharmacy in Central Java to find a rule for that, and tested it on four months it had not seen.</p>
+          <div class="actions"><a class="button primary" href="https://github.com/sujatamulyana01-max/pharmacy-reorder">Code and notebooks on GitHub</a><a class="button" href="https://github.com/sujatamulyana01-max/pharmacy-reorder/blob/main/PROCESS.md">How the project was made</a></div>
+        </div>
+        <div>
+          <ul class="stats"><li><b style="white-space:nowrap">2,506 → 756</b><span>empty shelf-days in the replay</span></li><li><b style="white-space:nowrap">Rp 297 → 249 m</b><span>average stock in the replay</span></li><li><b style="white-space:nowrap">6 in 10</b><span>flagged shelves really empty</span></li></ul>
+          <ul class="tags" aria-label="Tools" style="margin-top:18px"><li>Python</li><li>pandas</li><li>Jupyter</li><li>Tableau</li></ul>
+        </div>
+      </div>
+    </header>
+    <div class="gallery reveal tint-butter">
+        <figure class="screen"><a class="image-link" href="img/pharmacy-1.png" aria-label="Open full-size picture: Each dot is a product missing at closing time. In the first week of the replay nothing is on order yet."><img src="img/pharmacy-1.png" width="1500" height="1110" loading="lazy" alt="Two dot charts of missing products per day, September to December 2025. What happened: about 20 products missing every day, 2,506 in total. With the rule: a tall first week, then only a few, 756 in total."></a><figcaption>Each dot is a product missing at closing time. In the first week of the replay nothing is on order yet.</figcaption></figure>
+        <figure class="screen"><a class="image-link" href="img/pharmacy-2.png" aria-label="Open full-size picture: Design preview of the first dashboard, drawn from the workbook’s data: one pill per day, red where an order comes too late."><img src="img/pharmacy-2.png" width="1800" height="1200" loading="lazy" alt="A list of products with stock, quantity to order tonight and a row of pills for the next 21 days. 374 products to order, with a count per supplier."></a><figcaption>Design preview of the first dashboard, drawn from the workbook’s data: one pill per day, red where an order comes too late.</figcaption></figure>
+        <figure class="screen"><a class="image-link" href="img/pharmacy-3.png" aria-label="Open full-size picture: Design preview of the second dashboard: the red line starts after a product’s last sale."><img src="img/pharmacy-3.png" width="1800" height="1200" loading="lazy" alt="A list of 37 products that the computer shows in stock, each with half a year of daily sales that stop and turn into a red line."></a><figcaption>Design preview of the second dashboard: the red line starts after a product’s last sale.</figcaption></figure>
+    </div>
+    <div class="case-body reveal">
+      <div>
+        <section>
+          <h2>What I found</h2>
+          <ul class="steps unordered"><li><span>The pharmacy orders the right amount at the wrong moment. 17% of deliveries arrived when three days of stock or less were left, and 11% while there was still more than a month.</span></li><li><span>The rule: every night, if what is left would not last through a busy stretch of eight days, order enough for that stretch plus three weeks of normal sales.</span></li><li><span>Replaying September to December 2025, the rule had 756 empty shelf-days instead of 2,506, with less stock on average.</span></li><li><span>Sales also show which stock figures are wrong. At the count of August 2025, 3 in 4 flagged shelves that had been quiet for over three months were empty, 3 in 10 of those quiet for less, and 1 in 28 of all other shelves.</span></li></ul>
+        </section>
+        <section>
+          <h2>How I did it</h2>
+          <ol class="steps"><li><span>Checked the raw files row by row. At the stock count only 1 in 4 regular products matched the computer, so the test runs on the months right after it.</span></li><li><span>Compared eight ways to predict sales. Gradient boosting won by so little that the rule uses a plain half-year average, which anyone can check.</span></li><li><span>Replayed four months night by night with a one-week delivery time, and filled in demand for days when the shelf was empty.</span></li><li><span>Recalculated the main numbers another way, with SQL on the raw files and a plain Python replay. They match.</span></li></ol>
+        </section>
+      </div>
+      <aside class="aside-note">
+        <h2>Reading the result honestly</h2>
+        <p>These are results of a replay, not of the rule being used in the shop.</p><p>The records do not say when an order was placed, so I assume it takes a week. Missed sales get worse than in reality if it takes two.</p><p>Some empty shelves may have been a choice, there are no purchase prices, and this is one pharmacy.</p>
+        <h2>About the data</h2>
+        <p>IRPD: Indonesian Retail Pharmacy Sales and Stock Transaction Dataset (2023–2025) by D. P. Nugroho, E. R. Sudargo, E. C. E. Liong and R. Sutoyo (Mendeley Data V3, <a href="https://doi.org/10.17632/w6zjtdjk9m.3">DOI 10.17632/w6zjtdjk9m.3</a>), licensed CC BY 4.0. The publishers replaced the names of staff, customers and suppliers with codes.</p>
+      </aside>
+    </div>
+  </div>
+  <nav class="next wrap" aria-label="Next project">
+    <a href="bank-loan-review.html"><span><small>Next project</small><strong>Bank Loan Review in SQL</strong></span><span class="chev" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+  </nav>
+</main>
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <div class="reveal">
+      <h2>Let’s talk about your data.</h2>
+      <p class="lead">I’m looking for a data analytics internship. The quickest way to reach me is a message on LinkedIn.</p>
+      <div class="actions">
+        <a class="button primary" href="https://www.linkedin.com/in/sujata-mulyana/">Message me on LinkedIn</a>
+        <a class="button" href="https://github.com/sujatamulyana01-max">See my GitHub</a>
+      </div>
+    </div>
+    <div class="credits">
+      <strong>Sujata Mulyana, 2026</strong>
+      <p>This project uses IRPD: Indonesian Retail Pharmacy Sales and Stock Transaction Dataset (2023–2025) by D. P. Nugroho, E. R. Sudargo, E. C. E. Liong and R. Sutoyo (Mendeley Data V3, <a href="https://doi.org/10.17632/w6zjtdjk9m.3">DOI 10.17632/w6zjtdjk9m.3</a>), licensed CC BY 4.0. The dataset authors do not endorse this work.</p>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
